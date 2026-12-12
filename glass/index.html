@@ -1,47 +1,8 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111214">
-<link rel="stylesheet" href="../transitions.css"><title>Liquid Glass Lab · 液态玻璃实验室</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#101113;color:#f5f5f6;font:14px/1.45 system-ui,"PingFang SC",sans-serif;--line:#303135;--dim:#acadb5;--accent:#c0fc67;color-scheme:dark}button,input,select{font:inherit;color:inherit;cursor:pointer}button,select{border:0;background:none;border-radius:9px;min-height:38px;padding:0 13px}button:hover,a:hover{color:var(--accent)}button:active{transform:scale(.97)}a{color:inherit;text-decoration:none}button,header,.row,nav,.segment,.logo,footer,.top,.param{display:flex;align-items:center;gap:10px}button{justify-content:center}header,footer,.top,.param{justify-content:space-between}header{padding:0 2.2vw;height:77px;border-bottom:1px solid var(--line)}.logo{font-size:21px;letter-spacing:-1px;font-weight:650}.logo span{color:var(--dim);font-weight:400;margin-left:-4px}svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.logo svg{width:33px;height:36px;color:var(--accent);margin-right:2px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px;padding:20px 2.2vw 0}nav,.segment{padding:4px;background:#25262a;border-radius:12px;gap:2px}nav button,.segment button{font-size:13px;color:#c7c7cc;min-height:33px;flex:1;white-space:nowrap}.segment .chosen,nav .chosen{background:#424349!important;color:white!important;box-shadow:0 1px 5px #0002}
-#stage{display:flex;position:relative;isolation:isolate;border-radius:20px;background:#191a1d;overflow:hidden;min-height:545px; height:calc(100dvh - 154px)}
-article{flex:1;min-width:0;position:relative;overflow:hidden}article+article{border-left:1px solid #fffa}
-iframe{width:100%;height:100%;display:block;border:0}article label,#tips,#expand{position:absolute;background:#14151b80;backdrop-filter:blur(18px);color:white;border:1px solid #ffffff30;border-radius:30px;padding:8px 14px;font-size:12px;pointer-events:none;white-space:nowrap}article label{top:20px;left:20px;display:flex;align-items:center;gap:8px}article label:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
-#expand,#tips{z-index:3}#tips{bottom:20px;left:50%;transform:translateX(-50%)}#expand{pointer-events:auto;right:18px;top:18px;width:40px;padding:0;height:40px}
-body.focus #stage{position:fixed;inset:0;height:100%;min-height:0;border-radius:0;z-index:10}body.focus{overflow:hidden}
-aside{border-radius:20px;background:#1a1b1f;border:1px solid var(--line);padding:19px 20px;max-height:calc(100dvh - 154px);min-height:545px;overflow:auto;scrollbar-width:thin;scrollbar-color:#444 transparent}
-h2{font-size:17px;margin:0}#reset{color:var(--dim);font-size:13px;padding:0}
-section{margin-top:16px;border-top:1px solid var(--line);padding-top:17px}
-small,footer,.note{color:var(--dim);font-size:12px}select{width:100%;max-width:100%;margin-top:8px;border:1px solid #404147;background:#25262a;height:42px;padding:0 10px}
-#sources{margin-top:6px}.param{margin-top:12px;font-size:13px}output{font:13px monospace;color:#e0e2e7}
-input[type=range]{appearance:none;width:100%;margin:6px 0 0;height:18px;background:linear-gradient(to right,var(--accent) var(--p),#42434a var(--p)) no-repeat center/100% 4px}
-input::-webkit-slider-thumb{appearance:none;width:15px;height:15px;background:white;border-radius:50%;box-shadow:0 1px 5px #0006}
-.segment{margin-top:10px}.segment button{padding:0 6px}
-#swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
-#swatches button{background-size:cover;background-position:center;aspect-ratio:1.25;min-height:0;border-radius:8px;border:1px solid #ffffff20}
-#swatches .chosen{outline:2px solid var(--accent);outline-offset:2px}
-#swatches button:last-child{background:#28292f;border:1px dashed #61616b}
-#run{background:var(--accent);color:#131915;width:100%;font-weight:600;height:43px;margin-top:12px}#run:disabled{opacity:.65}
-footer{padding:15px 2.2vw}#fps{color:var(--accent);font:14px monospace;font-variant-numeric:tabular-nums}
-dialog{background:#1a1b20;color:white;border:1px solid #414147;border-radius:18px;max-width:min(93%,550px);max-height:85dvh;padding:23px}dialog::backdrop{background:#05050999;backdrop-filter:blur(8px)}dialog p{line-height:1.7;color:#cccdd3}dialog a{color:var(--accent)}dialog button{background:#303137}#result{line-height:1.85;margin-top:10px}#details{display:block;margin-top:10px;font-size:11px;overflow-wrap:anywhere}
-@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 270px;gap:12px}aside{padding:15px}.logo{font-size:18px}.logo svg{width:25px}#stage.pair{flex-direction:column}.pair article+article{border-left:0;border-top:1px solid #fff8}}
-@media(max-width:740px){main{display:flex;flex-direction:column;padding:12px}header{height:64px;padding:0 12px}.logo{font-size:17px;gap:6px}.logo span,.hide{display:none}nav button{padding:0 10px}header .row{gap:4px}header .row>button{padding:5px}#stage{height:53dvh;min-height:365px;position:sticky;top:0;z-index:1}#stage.pair{height:62dvh;min-height:430px}aside{max-height:none;min-height:0;padding:18px}#swatches button{height:48px;aspect-ratio:auto}article label{left:11px;top:11px;font-size:11px;padding:6px 10px}#expand{top:9px;right:9px;width:34px;height:34px;min-height:0}#tips{bottom:10px;font-size:11px}.pair #tips{display:none}footer{padding:5px 15px 20px}}
-@media(max-height:530px){#stage{min-height:320px;position:relative}aside{min-height:320px}#stage.pair{flex-direction:row}.pair #tips{display:none}}
-</style><link rel="stylesheet" href="lab.css">
-<header><div class="logo"><a href="../" aria-label="返回首页" title="返回首页" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;pointer-events:auto;color:inherit;vertical-align:middle"><svg style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><svg viewBox="0 0 36 36"><g transform="rotate(32 18 18)"><ellipse cx="12" cy="18" rx="8" ry="15"/><ellipse cx="18" cy="18" rx="8" ry="15"/><ellipse cx="24" cy="18" rx="8" ry="15"/></g></svg>Liquid Glass <span>Lab</span></div>
-<div class="row"><nav><button id="all">动态总览</button><button id="single" class="chosen">单独预览</button><button id="both">双屏对比</button></nav><button id="info" aria-label="实验说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></svg><span class="hide">说明</span></button></div></header>
-<main><div id="stage"><button id="tips">暂停动效</button><div class="motion"><b>同步动效</b><select id="path" aria-label="运动轨迹"><option>环绕</option><option>横向扫过</option><option>上下浮动</option></select><button id="play">暂停动效</button></div><button id="expand" aria-label="展开或退出预览"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
-<aside><div class="top"><h2>材质实验室</h2><button id="reset">恢复默认</button></div>
-<div id="sources"><select id="a" aria-label="渲染方案 A"></select><select id="b" aria-label="渲染方案 B" hidden></select></div>
-<section><small>玻璃形态</small><div class="segment" id="shapes"><button class="chosen">时钟</button><button>透镜</button><button>胶囊</button></div>
-<div id="params"></div><small id="details"></small></section>
-<section><div class="top"><small>背景</small><span class="note" id="bgname"></span></div>
-<div id="swatches"><button title="绸缎"></button><button title="光谱网格"></button><button title="活字海报"></button><button title="导入本地图片"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div><input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp"></section>
-<section><div class="top"><small>页面刷新率</small><span id="fps">— FPS</span></div><button id="run">开始 5 秒动效测试</button><div id="result" class="note" aria-live="polite"></div></section></aside></main>
-<footer><span>MOLT　/　Liquid Glass Lab</span><a href="licenses.txt" target="_blank">开源许可 ↗</a></footer>
-<dialog id="help"><div class="top"><h2>如何比较玻璃</h2><button id="close">关闭</button></div>
-<p>点击方案名称进入单独预览，拖动玻璃可暂停动效。切换到双屏，拖动任意一侧的玻璃。用网格观察边缘弯曲，用海报检查文字清晰度。导入的图片只在本页处理。时钟采用设备本地时间。</p>
-<p>折射为相对刻度，各库的物理模型不同。磨砂按各库 blur 或 frost 输入。CSS 对照组没有折射。若浏览器或图形能力受限，部分库会自动降级。</p>
-<p>测速让玻璃沿相同路径移动，统计页面动画帧回调。双屏会逐个单独运行，结果包含浏览器合成开销，不能代表 GPU 帧率或耗电量。请保持页面在前台。</p><div id="links"></div></dialog>
-<script src="lab.js"></script></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glass in Motion · MOLT</title>
+<link rel="stylesheet" href="../transitions.css"><link rel="stylesheet" href="lab.css?v=gs1">
+<header><a href="../" aria-label="返回首页"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12H4m7-7-7 7 7 7"/></svg>MOLT</a><button id="all">切换动效</button><button id="play">暂停</button></header>
+<main><div class="title"><h1>Glass in Motion</h1><small id="hint">轻点任一画面展开</small></div>
+<div id="stage"><section><b>运动轨迹</b><div id="paths"><button>环绕</button><button>扫过</button><button>弹跳</button></div><b>背景</b><div id="wall"><button>绸缎</button><button>网格</button><button>海报</button></div></section></div>
+<div id="tools"><select id="shape" aria-label="形态"><option>时钟</option><option>透镜</option><option>胶囊</option></select><label>折射<input type="range" value="60"><output></output></label><label>磨砂<input type="range" max="22" value="0"><output></output></label><label>圆角<input type="range" value="84"><output></output></label></div>
+</main><footer>GSAP　/　FLIP <a href="licenses.txt">材质库许可</a></footer>
+<script src="gsap.min.js"></script><script src="Flip.min.js"></script><script src="lab.js?v=gs1"></script></html>
