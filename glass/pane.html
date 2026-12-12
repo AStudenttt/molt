@@ -1,0 +1,9 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body,html,#scene,#back{width:100%;height:100%;padding:0;margin:0;overflow:hidden}body{user-select:none;-webkit-user-select:none;touch-action:none;color:white;font:14px Arial}#scene{display:block;position:relative}#back{position:absolute;inset:0;object-fit:cover}#glass,#face{position:absolute;display:block;z-index:10;pointer-events:none}
+#face{z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:grab;pointer-events:auto;touch-action:none;text-shadow:0 1px 11px #0003;color:#fff;line-height:1.1}
+#face:active{cursor:grabbing}#face strong{font-weight:500;letter-spacing:-.067em;font-variant-numeric:tabular-nums}#date{letter-spacing:.12em;font-weight:500;margin-bottom:.18em}
+#glass.css{background:#ffffff17;border:1px solid #fff8;box-shadow:inset 1px 1px 1px #fff9,inset -1px -1px 2px #fff4,0 10px 28px #00114224}
+</style>
+<body><div id="scene"><canvas id="back" glass-backdrop></canvas><div id="face"><span id="date"></span><strong></strong></div></div>
+<script type="module" src="pane.js"></script></body></html>
