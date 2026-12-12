@@ -1,0 +1,4 @@
+import {openDB} from 'idb'
+import {Howl,Howler} from 'howler'
+import {createIcons,Disc3,Heart,Plus,Search,ListMusic,SkipBack,SkipForward,Play,Pause,Volume2,VolumeX,Repeat,Repeat1,Shuffle,Maximize2,Minimize2,AudioLines,Cloud,Upload,Music2,MoreHorizontal,X,Check,ChevronDown,ChevronRight,ArrowUp,ArrowDown,Radio,Download,Trash2,FolderPlus,ListPlus,Disc,Settings2,LogOut,Menu,Timer,Mic2,ArrowLeft,Image,Layers,Clock3,LibraryBig} from 'lucide'
+Object.assign(window,{openDB,Howl,Howler,icons:()=>createIcons({icons:{Disc3,Heart,Plus,Search,ListMusic,SkipBack,SkipForward,Play,Pause,Volume2,VolumeX,Repeat,Repeat1,Shuffle,Maximize2,Minimize2,AudioLines,Cloud,Upload,Music2,MoreHorizontal,X,Check,ChevronDown,ChevronRight,ArrowUp,ArrowDown,Radio,Download,Trash2,FolderPlus,ListPlus,Disc,Settings2,LogOut,Menu,Timer,Mic2,ArrowLeft,Image,Layers,Clock3,LibraryBig}})})

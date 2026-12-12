@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f6f2">
+<title>FOLIO · 音乐收藏室</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<body>
+<header><button class="brand" data-act="home"><img src="icon.svg">FOLIO</button>
+<nav id="nav"><button data-act="home" class="active">音乐库</button><button data-act="likes">喜欢</button><button data-act="lists">歌单</button><button data-act="cloud">网易云</button></nav>
+<div class="row"><button data-act="search" title="搜索"><i data-lucide="search"></i></button><button class="pill black" data-act="add"><i data-lucide="plus"></i>导入<span class="wide">音乐</span></button></div></header>
+<main>
+<section id="hero"><div id="sky"></div><div class="copy">
+<div class="label"><span class="lamp"></span><span id="status">NOW PLAYING</span> <span id="serial"></span></div>
+<h1 id="big"></h1><div id="artist"></div>
+<div class="row actions"><button class="pill white" id="hplay" data-act="play"></button><button class="circle" id="like" data-act="heart" title="喜欢"></button><button class="ghost" data-act="art"><i data-lucide="audio-lines"></i>沉浸模式</button></div></div>
+<button id="sleeve" title="进入沉浸模式" data-act="art"><div id="disc"><div id="sticker"></div></div><img id="artwork" alt="当前专辑封面"></button>
+</section>
+<section id="library"><div class="title"><h2 id="title"></h2><div class="row" id="tools"></div></div>
+<div id="finder" hidden><i data-lucide="search"></i><input id="query" placeholder="搜索歌曲、歌手、专辑" autocomplete="off"><button data-act="closeSearch" title="关闭搜索"><i data-lucide="x"></i></button></div>
+<div id="content"></div></section>
+</main>
+<div id="immersive" hidden><canvas id="visual"></canvas><div class="arthead"><button data-act="back"><i data-lucide="arrow-left"></i>返回</button><div class="row"><button id="theme" data-act="theme"></button><button title="保存音乐海报" data-act="poster"><i data-lucide="download"></i></button><button title="全屏" id="fs" data-act="full"><i data-lucide="maximize-2"></i></button></div></div>
+<div id="verse"></div><div id="caption"></div></div>
+<footer>
+<div class="now"><button data-act="art" id="thumb"></button><div class="truncate"><b id="song"></b><small id="by"></small></div><button id="love" data-act="heart" title="喜欢"></button></div>
+<div id="center"><div class="controls">
+<button data-act="shuffle" id="mix" title="随机播放"></button><button data-act="prev" title="上一首"><i data-lucide="skip-back"></i></button><button id="play" class="black" data-act="play" title="播放或暂停"></button><button data-act="next" title="下一首"><i data-lucide="skip-forward"></i></button><button id="loop" data-act="loop" title="循环模式"></button>
+</div><div id="bar"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="进度"><span id="duration"></span></div></div>
+<div class="right"><button title="歌词" data-act="lyrics"><i data-lucide="mic-2"></i></button><button id="mute" data-act="mute" title="静音"></button><input type="range" id="volume" aria-label="音量" min="0" max="100" value="72"><button data-act="queue" title="播放队列"><i data-lucide="list-music"></i></button><button data-act="art" title="切换沉浸模式" id="expand"><i data-lucide="maximize-2"></i></button></div>
+</footer>
+<dialog id="panel"><div class="title"><h2 id="panelTitle"></h2><button data-act="close" title="关闭"><i data-lucide="x"></i></button></div><div id="inside"></div></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="files" accept="audio/*,.mp3,.flac,.wav,.ogg,.m4a,.aac,.opus" multiple hidden>
+<input type="file" id="lrc" accept=".lrc,.txt" hidden>
+<script src="vendor.js"></script><script src="tags.js"></script><script src="art.js"></script><script src="cloud.js"></script><script src="player.js"></script>
+</body></html>
