@@ -150,3 +150,8 @@ body.nano>header,body.nano>main,body.nano>footer,body:not(.nano) #unit{display:n
 #unit.bare #screenPage[data-page=menu] .nrow{height:clamp(42px,11.1%,64px)}
 #unit #screenPage{overscroll-behavior:contain}
 #unit.night #variants .picked{outline-color:white}
+
+#unit :is(#variants,#nkeys,#ntop .row,#switch){backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(155deg,#ffffff36,transparent 49%,#ffffff12),var(--tint)}
+#unit.lightGlass #slide{background:linear-gradient(150deg,#ffffffa8,#ffffff38 68%,#ffffff8c)}
+#unit.lightGlass.night #slide:after{background:#344069a1}
+#unit:not(.bare) #screenPage[data-page=settings] .nrow{height:14.28%;font-size:5cqh}

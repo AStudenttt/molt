@@ -33,8 +33,21 @@ const group=()=>groups[flow?.state.selectedIndex]||groups[0]
 const bound=(x,n)=>Math.max(0,Math.min(n-1,x))
 const indexOf=a=>groups.findIndex(gr=>gr.tracks.includes(a))
 const sky=$('skyNano')
+let realtime=(localStorage.getItem('nano:realtime')??(navigator.maxTouchPoints?'off':'on'))==='on'
+function applyGlass(){
+ unit.classList.toggle('lightGlass',!realtime)
+ unit.querySelectorAll('liquid-glass').forEach(el=>el.remove())
+ if(!realtime)return
+ import('../glass/simple.js').then(()=>{
+ if(!realtime||unit.querySelector('liquid-glass'))return
+ const glass=document.createElement('liquid-glass')
+ for(const [k,v] of Object.entries({'backdrop-selector':'#skyNano',renderer:'webgl','lens-profile':'player',strength:.24,blur:1,radius:30}))glass.setAttribute(k,v)
+ $('slide').append(glass)
+ }).catch(()=>{})
+}
 function paint(){
- const w=sky.width=innerWidth,h=sky.height=innerHeight,ctx=sky.getContext('2d')
+ sky.dataset.drawn=1
+ const w=sky.width=Math.round(innerWidth*(realtime?1:.5)),h=sky.height=Math.round(innerHeight*(realtime?1:.5)),ctx=sky.getContext('2d')
  const night=unit.classList.contains('bare')||theme==='night'
  unit.classList.toggle('night',night)
  const hue=[214,248,204,95,24,331,271][shade]
@@ -47,7 +60,7 @@ function paint(){
  for(const glass of unit.querySelectorAll('liquid-glass'))glass.refreshBackdrop?.()
 }
 function color(i){
- shade=i;paint()
+ shade=i;if(sky.dataset.drawn)paint()
  const [,h,s,l]=colors[i]
  for(let [k,v] of Object.entries({h,s:s+'%',l:l+'%'}))$('device').style.setProperty('--'+k,v)
  ;[...$('variants').querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('picked',j===i))
@@ -151,6 +164,7 @@ function settings(at=0){
  ['睡眠定时',()=>sleepMenu(),sleepAt?Math.ceil((sleepAt-Date.now())/60000)+' 分钟':'关闭'],
  ['机身颜色',palette,colors[shade][0]],
  ['背景',()=>{theme=theme==='night'?'aurora':'night';localStorage.setItem('nano:theme',theme);paint();settings(4)},theme==='night'?'夜色':'晨光'],
+ ['玻璃效果',()=>{realtime=!realtime;localStorage.setItem('nano:realtime',realtime?'on':'off');paint();applyGlass();settings(5)},realtime?'实时折射':'轻量'],
  ['操作指南',guide]],at)
 }
 function sleepMenu(){
@@ -189,7 +203,7 @@ function now(){
 function seekTo(v){resume=min(current.duration||0,max(0,v));if(sound&&!pending)sound.seek(resume);refresh()}
 function setVolume(v){volume=Math.round(clamp(v)*100)/100;volTime=Date.now()+1300;controls();refresh();save()}
 function turn(dir){
- if(page==='flow'){tween($('flow'),{x:dir*5},{x:0,duration:.35});if(dir>0)flow?.next();else flow?.previous()}
+ if(page==='flow'){if(dir>0)flow?.next();else flow?.previous()}
  else if(page==='now'){if(seeking)seekTo((resume||0)+dir*max(1,current.duration/80));else setVolume(volume+dir*.04)}
  else{cursor=bound(cursor+dir,rows.length);highlight()}
 }
@@ -270,18 +284,13 @@ document.addEventListener('keydown',e=>{
  if(actions[e.key]){e.preventDefault();e.stopPropagation();actions[e.key]()}
 },true)
 selectMode(false)
-window.addEventListener('resize',paint)
+let redraw;window.addEventListener('resize',()=>{clearTimeout(redraw);redraw=setTimeout(paint,120)})
 unit.addEventListener('pointerdown',e=>{
  const button=e.target.closest('button')
  if(button&&motionOK)gsap.fromTo(button,{scale:.9},{scale:1,duration:.46,ease:'elastic.out(1,.52)',overwrite:'auto',clearProps:'scale'})
 })
 if(motionOK)gsap.timeline().from('#device',{opacity:0,y:25,scale:.965,duration:.72,ease:'power3.out',clearProps:'transform,opacity'}).from('#ntop,#nbase',{opacity:0,y:9,duration:.4,stagger:.08,clearProps:'transform,opacity'},.12)
-import('../glass/simple.js').then(()=>{
- for(const id of ['slide','variants','nkeys']){
- const glass=document.createElement('liquid-glass')
- for(const [k,v] of Object.entries({'backdrop-selector':'#skyNano',renderer:'webgl','lens-profile':'player',strength:.24,blur:1,radius:30}))glass.setAttribute(k,v)
- $(id).append(glass)
- }
-}).catch(()=>{})
-setInterval(refresh,240);icons();sync()
+applyGlass()
+window.nanoRefresh=refresh
+icons();sync()
 })()

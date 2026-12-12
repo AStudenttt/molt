@@ -30,6 +30,7 @@ function entry(a,action='choose'){
 return button(action,null,'<img referrerpolicy="no-referrer" src="'+esc(art(a))+'" alt=""><span class="truncate"><b>'+esc(a.title)+'</b><small>'+esc(a.artist)+'</small></span>',a.id,'info')
 }
 function render(){
+if(document.body.classList.contains('nano'))return
 for(let b of $('nav').children)b.classList.toggle('active',b.dataset.act===(view==='list'?'lists':view==='online'?'cloud':view))
 let tracks=subset()
 $('title').innerHTML=esc(({home:'全部歌曲',likes:'我喜欢的',lists:'我的歌单',online:'网易云歌单',list:lists[listIndex]?.title})[view])+'<span>'+(view==='lists'?lists.length:tracks.length)+'</span>'
@@ -44,6 +45,7 @@ icons()
 }
 function display(){
 let a=current
+if(document.body.classList.contains('nano')){document.title=a.title+' · FOLIO nano';if('MediaMetadata' in window&&'mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:a.title,artist:a.artist,album:a.album,artwork:[{src:art(a)}]});controls();window.nanoSync?.();return}
 $('sky').style.backgroundImage='url("'+(a.cover&&/^(blob:|https:)/.test(a.cover)?encodeURI(a.cover):design(a.index).bg)+'")'
 $('sky').style.filter=a.cover?'blur(16px) brightness(.62)':''
 $('artwork').src=art(a);$('thumb').innerHTML='<img alt="沉浸模式" src="'+esc(art(a))+'">'
@@ -59,6 +61,7 @@ if('MediaMetadata' in window&&'mediaSession' in navigator)navigator.mediaSession
 controls();render();tick();window.nanoSync?.()
 }
 function controls(){
+if(document.body.classList.contains('nano')){Howler.volume(volume);document.body.classList.toggle('playing',!!sound?.playing());window.nanoRefresh?.();return}
 let on=sound?.playing(),name=on?'pause':'play'
 document.body.classList.toggle('playing',!!on)
 $('play').innerHTML=icon(name);$('hplay').innerHTML=icon(name)+(pending?'载入中':on?'暂停':'播放')
@@ -121,6 +124,7 @@ start(find(queue[(j+queue.length)%queue.length])||library[0])
 }
 function tick(){
 if(sound&&sound.state()==='loaded')resume=Number(sound.seek())||0
+if(document.body.classList.contains('nano')){if(!document.hidden)window.nanoRefresh?.();return}
 $('elapsed').textContent=fmt(resume)
 $('seek').value=resume/(current.duration||1)*1000;$('seek').style.setProperty('--v',$('seek').value/10+'%')
 let row=lyrics[current.id]?.filter(l=>l[0]<=resume).at(-1)
