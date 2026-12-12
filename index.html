@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOLT — 蜕</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;color:#221f19;background:radial-gradient(ellipse,#fffdf3,#f2eddf 75%,#eae3d4);font:12px Georgia,serif;--pad:clamp(20px,3.6vw,70px);--red:#c33919}
+canvas,#grain{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+canvas{cursor:pointer}
+#grain{pointer-events:none;opacity:.085;background-size:160px}
+header,footer,section,aside{position:fixed;display:flex;align-items:center}
+header,footer{left:var(--pad);right:var(--pad);justify-content:space-between;pointer-events:none}
+header{top:4.8vh;align-items:flex-start}
+h1{margin:0;font:normal clamp(44px,6vw,110px)/.82 'Times New Roman',serif;letter-spacing:-.08em}
+b{font:normal 17px serif;background:var(--red);color:#fff7e6;padding:3px 4px;vertical-align:top;display:inline-block;letter-spacing:0;margin-left:12px;border-radius:2px}
+button,small,aside{font:11px monospace;letter-spacing:.12em}
+button{color:inherit;background:none;border:none;cursor:pointer;padding:10px 0;pointer-events:auto;min-height:44px}
+button:hover,button:focus-visible{color:var(--red)}
+#sound{display:flex;align-items:center;gap:10px}
+i{display:flex;gap:3px;height:20px;align-items:center}
+em{background:currentColor;width:1px;height:6px}
+em:nth-child(even){height:14px;animation-delay:-.45s!important}
+em:nth-child(3){height:20px}
+.on em{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{transform:scaleY(.2)}}
+footer{bottom:3.8vh}
+section{left:50%;bottom:4.7vh;transform:translateX(-50%);gap:clamp(14px,2.4vw,48px);white-space:nowrap;text-align:center}
+section button{font:28px Georgia;width:44px}
+strong{font:italic clamp(24px,2.3vw,42px) Georgia;display:block;margin-bottom:7px;min-width:6em}
+small{color:#655e52;font-size:10px}
+aside{left:var(--pad);top:50%;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);gap:16px}
+aside:before{content:'';width:1px;height:45px;background:var(--red)}
+#no{color:var(--red)}
+@media(max-width:740px),(max-height:500px){aside,footer small{display:none}section{bottom:12vh}footer{bottom:2vh}header{top:4vh}}
+@media(max-height:500px){section{bottom:2vh}strong{font-size:19px;margin:0}h1{font-size:36px}}
+</style>
+<canvas id="art" aria-label="轻触蛾翼或按空格键，蜕变为下一种形态"></canvas>
+<div id="grain"></div>
+<header><h1>MOLT<b>蜕</b></h1><button id="sound"><i><em></em><em></em><em></em><em></em><em></em></i><span>SOUND OFF</span></button></header>
+<aside>IMAGINARY LEPIDOPTERA</aside>
+<footer><small>FIELD NOTES &nbsp; / &nbsp; MMXXVI</small><button id="save">↓ &nbsp;留存图版</button></footer>
+<section><button id="prev" aria-label="上一种">←</button><div aria-live="polite"><strong id="name"></strong><small><span id="no"></span>　轻触蜕变</small></div><button id="next" aria-label="下一种">→</button></section>
+<script>
+const $=id=>document.getElementById(id),art=$('art'),ctx=art.getContext('2d'),{PI,sin,cos,abs,pow,random:R}=Math
+function sheet(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+let paper=sheet(160),g=paper.getContext('2d')
+for(let i=0;i<25600;i++){g.fillStyle=R()<.5?'black':'white';g.fillRect(i%160,i/160,1,1)}
+$('grain').style.backgroundImage='url('+paper.toDataURL()+')'
+const names=['Cinis rubra','Luna vitrea','Sol niger'],ink='#201c19',cream='#f8edd0'
+function draw(k){
+let c=sheet(2100,1800),p=c.getContext('2d')
+p.translate(1050,900)
+function line(x,y,X,Y,color,w=1){p.beginPath();p.moveTo(x,y);p.lineTo(X,Y);p.strokeStyle=color;p.lineWidth=w;p.stroke()}
+function oval(x,y,a,b,color,r=0){p.beginPath();p.ellipse(x,y,a,b,r,0,PI*2);p.fillStyle=color;p.fill()}
+let red=['#d73b12','#387974','#e69b29'][k]
+for(let hind of [true,false]){
+function point(u,v){
+let a=sin(PI*u),j=sin(PI*u*10)**2
+let x=hind?510-390*u+230*a:962-345*u+25*a
+let y=hind?25+460*u+150*a:-435+547*u+46*a
+if(!hind){y+=k==1?185*a-90: k==2?-110*a+85:120*a*(.55-u);x+=k==2?100*a:0}
+else if(k==1){let tail=Math.exp(-220*(u-.84)**2);y+=365*tail;x+=160*tail}
+if(hind&&k==2)x+=90*a
+let edge=1-(.024+.016*k)*j
+return [24+v*(x*edge-24)+sin(PI*v)*(hind?74:22), (hind?45:-115)+v*(y*edge-(hind?45:-115))-sin(PI*v)*(hind?0:95*(1-u))]
+}
+let path=new Path2D()
+for(let i=0;i<=500;i++)path.lineTo(...point(i/500,1))
+for(let i=100;i>=0;i--)path.lineTo(...point(1,i/100))
+for(let i=0;i<=100;i++)path.lineTo(...point(0,i/100))
+p.fillStyle=ink;p.fill(path)
+let [cx,cy]=point(hind?.47:.45,hind?.61:.56)
+for(let n=0;n<(hind?80000:132000);n++){
+let u=R(),v=Math.sqrt(R()),[x,y]=point(u,v),[X,Y]=point(u,v+.015)
+let d=Math.hypot((x-cx)*.83,y-cy)/(hind?104:89)
+let wave=v+.043*sin(10*u+v*6)+.016*cos(31*u)+.014*sin(63*u)+.03*(R()-.5)
+let f=abs(sin(PI*(u*10+.12*sin(v*6))))
+let col=k==0?(hind?red:cream):k==1?'#90bbac':ink
+if(k==0&&!hind&&sin(wave*26+3*sin(u*7))+.55*sin(u*41+v*12)>.48)col='#aa9274'
+if(wave<.29||wave>.73&&wave<.81||v>.91||f<.095||u<.035)col=ink
+if(wave>.81&&wave<.84||v>.958&&f>.48)col=cream
+if(v>.855&&v<.918&&f>.63)col=k==2?cream:red
+if(k==2&&wave>.42&&wave<.7&&f>.38)col=red
+if(k==0&&!hind&&wave>.58&&wave<.71&&u>.68)col=red
+if(d<1.21)col=ink
+if(d<1.09)col=cream
+if(d<.93)col=red
+if(d<.7)col=ink
+if(d<.43&&x-cx<0&&y-cy<0)col=cream
+if(R()<.145)col=R()<.54?ink:cream
+p.globalAlpha=.52+R()*.48
+line(x,y,X+R()*4-2,Y+R()*4-2,col,1+R()*4)
+}
+p.globalAlpha=1
+for(let i=0;i<=10;i++)for(let j=10;j<100;j++){
+let a=point(i/10,j/100),b=point(i/10,(j+1)/100)
+line(...a,...b,ink,4-j*.025);line(a[0],a[1]+2,b[0],b[1]+2,'#eddbaa99',1)
+}
+}
+for(let j=0;j<230;j++){
+let t=j/230,x=25+220*t*t,y=-152-530*t+190*t*t
+line(x,y,x+2*t,y-2,ink,4-3*t)
+let l=36*sin(PI*t)**.65
+for(let s of [-1,1])line(x,y,x+s*l,y-l*(1+s*t),ink,1.4)
+}
+oval(0,62,49,242,ink)
+oval(0,-93,68,98,ink)
+oval(0,-182,42,39,ink)
+for(let j=0;j<13000;j++){
+let y=R()*510-215,x=R()*(y<0?67:50)*Math.sqrt(Math.max(0,1-((y<0?y+105:y-70)/(y<0?112:236))**2))
+let col=R()<.18?cream:ink
+if(y>0&&sin(y*.15+x*.038)>.77||y< -100&&y> -145)col=R()<.78?red:ink
+line(x,y,x*1.23+R()*4,y+R()*29,col,1.5)
+}
+oval(34,-184,12,16,ink);oval(38,-190,3,4,cream)
+p.resetTransform();p.clearRect(0,0,1050,1800);p.translate(2100,0);p.scale(-1,1);p.drawImage(c,1050,0,1050,1800,1050,0,1050,1800)
+return c
+}
+let k=0,pics=[],start=null,old,particles=[],audio,muted=true
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function label(){$('name').textContent=names[k];$('no').textContent='0'+(k+1)+' / 03'}
+function resize(){
+let r=Math.min(devicePixelRatio,2);art.width=innerWidth*r;art.height=innerHeight*r
+}
+onresize=resize;resize();label();pics[0]=draw(0)
+function chime(){
+if(muted)return
+let t=audio.currentTime
+;[196,294,392,587.33,880].forEach((hz,i)=>{
+let a=audio.createOscillator(),b=audio.createGain(),s=t+i*.13
+a.frequency.value=hz*[1,1.12246,.8909][k];b.gain.setValueAtTime(0,s);b.gain.linearRampToValueAtTime(.046,s+.12);b.gain.exponentialRampToValueAtTime(.00001,s+4);a.connect(b).connect(audio.destination);a.start(s);a.stop(s+4)
+})
+}
+$('sound').onclick=()=>{
+audio??=new AudioContext();audio.resume();muted=!muted;audio.destination.channelCount=2
+if(muted)audio.suspend();else chime()
+$('sound').classList.toggle('on',!muted);$('sound').lastElementChild.textContent=muted?'SOUND OFF':'SOUND ON'
+}
+function change(dir){
+if(start!==null)return
+old=k;k=(k+dir+3)%3;pics[k]??=draw(k);label();chime()
+let tmp=sheet(210,180).getContext('2d',{willReadFrequently:true})
+let sets=[old,k].map(i=>{
+tmp.clearRect(0,0,210,180);tmp.drawImage(pics[i],0,0,210,180)
+let d=tmp.getImageData(0,0,210,180).data,arr=[]
+for(let j=0;j<d.length;j+=4)if(d[j+3]>128)arr.push([(j/4%210-105)*10,(Math.floor(j/840)-90)*10,'rgb('+d[j]+','+d[j+1]+','+d[j+2]+')'])
+return arr})
+particles=Array.from({length:7500},()=>[...sets.map(a=>a[Math.floor(R()*a.length)]),R()*6.28,R()*820,R()*9+3])
+start=performance.now()
+}
+$('next').onclick=art.onclick=()=>change(1);$('prev').onclick=()=>change(-1)
+onkeydown=e=>{if(e.key==='ArrowRight'||e.code==='Space'&&e.target===document.body){e.preventDefault();change(1)}if(e.key==='ArrowLeft')change(-1)}
+function frame(t){
+let w=art.width,h=art.height,s=Math.min(w/2250,h/2070),q=start===null?1:Math.max(0,Math.min(1,(t-start)/(reduce.matches?350:2050)))
+ctx.resetTransform();ctx.clearRect(0,0,w,h)
+ctx.translate(w/2,h*(innerWidth<=740?.465:.486));ctx.scale(s,s)
+if(!reduce.matches){ctx.translate(0,9*sin(t*.0014));ctx.scale(.974+.025*cos(t*.0014),1)}
+function paint(i,a){ctx.globalAlpha=a;ctx.drawImage(pics[i],-1050,-900)}
+if(q<1){
+paint(old,Math.max(0,1-q*3));paint(k,Math.max(0,3*q-2))
+if(!reduce.matches){
+let m=q*q*(3-2*q),u=sin(PI*q)
+ctx.globalAlpha=u**.55
+for(let [a,b,r,l,z] of particles){
+let x=a[0]*(1-m)+b[0]*m+u*l*cos(r+q*4),y=a[1]*(1-m)+b[1]*m+u*(l*sin(r+q*4)-130)
+ctx.fillStyle=q<.5?a[2]:b[2];ctx.fillRect(x,y,z,z*.6)
+}
+}
+}else{start=null;paint(k,1)}
+ctx.globalAlpha=1;requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+$('save').onclick=()=>{
+let c=sheet(2400,2400),p=c.getContext('2d');p.fillStyle='#f5f0e3';p.fillRect(0,0,2400,2400);p.drawImage(pics[k],150,265)
+p.textAlign='center';p.fillStyle=ink;p.font='italic 94px Georgia';p.fillText(names[k],1200,2130);p.fillStyle='#b53516';p.font='36px monospace';p.fillText('M O L T    /    0'+(k+1),1200,2230)
+let a=document.createElement('a');a.href=c.toDataURL();a.download='MOLT-0'+(k+1)+'.png';a.click()
+}
+</script></html>
