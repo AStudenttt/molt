@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset=utf-8>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040404"><title>RIFT / 断界</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#030303;color:#fff6e6;font:11px 'Courier New',monospace;letter-spacing:.15em;user-select:none;-webkit-user-select:none;touch-action:none;--pad:clamp(20px,4vw,74px)}
+canvas,#shade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#shade{background:linear-gradient(#0008,transparent 22%,transparent 70%,#000b);transition:opacity 1s}
+header,footer,button,nav,#start,#finish{display:flex;align-items:center}
+header,footer{position:fixed;left:var(--pad);right:var(--pad);justify-content:space-between;transition:opacity .6s}
+header{top:max(3vh,env(safe-area-inset-top))}
+footer{bottom:max(4vh,env(safe-area-inset-bottom));color:#ffebd0;font-size:10px}
+h1{margin:0;font:900 italic 31px/.9 Arial,sans-serif;letter-spacing:-.06em;transform:scaleX(1.25);transform-origin:left}
+h1 i{display:inline-block;margin-left:12px;font:normal 12px sans-serif;letter-spacing:.26em;vertical-align:middle}
+button{cursor:pointer;color:inherit;font:inherit;background:none;border:0;min-width:44px;min-height:44px;justify-content:center;letter-spacing:inherit;gap:9px}
+button:hover{color:#ff8341}button:focus-visible{outline:1px solid currentColor}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
+nav{gap:8px;margin-right:-10px}
+#start,#finish{position:fixed;bottom:10%;left:50%;transform:translateX(-50%);flex-direction:column;gap:18px;white-space:nowrap;transition:opacity .5s}
+#go,#again{font:600 15px sans-serif;letter-spacing:.34em;position:relative;padding:0 29px 0 35px;height:54px;background:#ff5725;color:#130905;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);box-shadow:inset 0 0 25px #ffe79d3b}
+#go:hover,#again:hover{background:#ffe6b8}
+#go svg{width:18px;stroke-width:2}
+#warning{font:11px sans-serif;letter-spacing:.14em;color:#ffecdc;text-shadow:0 1px 4px #000}
+#progress{position:fixed;bottom:0;left:0;width:100%;height:2px;background:#ff602d;transform-origin:left;transform:scaleX(0)}
+#stop{display:none}
+#finish{bottom:50%;transform:translate(-50%,50%);opacity:0;visibility:hidden;text-align:center}
+#finish b{font:900 italic clamp(80px,15vw,210px)/1 Arial,sans-serif;letter-spacing:-.085em;transform:scaleX(1.17);margin-right:.1em}
+#finish span{letter-spacing:.7em;margin-bottom:24px}
+#finish a{color:inherit;text-decoration:none;padding:12px}
+.live #start,.over #start,.live h1,.live #shade,.over h1,.over footer,.over #shade{opacity:0;visibility:hidden}
+.live #stop{display:flex}
+.live header,.live footer{opacity:.55}
+.live header:hover{opacity:1}
+.over #finish{visibility:visible;opacity:1;transition:opacity 2s}
+#cue{position:fixed;bottom:9%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .45s;white-space:nowrap;pointer-events:none;text-shadow:0 1px 4px black;font:12px sans-serif;letter-spacing:.24em}
+#mute[aria-pressed=true] path:last-child{display:none}
+@media(max-width:600px){footer{font-size:9px}h1{font-size:24px}h1 i{font-size:10px}nav{gap:0}#start{bottom:15%}#cue{bottom:12%}}
+@media(max-height:510px){#start{bottom:4%;gap:6px}#go{height:42px}footer{font-size:8px}header{top:1%}#finish b{font-size:70px}}
+</style>
+<canvas id="universe"></canvas><canvas id="rock"></canvas><div id="shade"></div>
+<header><h1>RIFT<i>断界</i></h1><nav>
+<button id="stop" aria-label="暂停或继续"><svg viewBox="0 0 24 24"><path id="pauseicon" d="M8 4V20M16 4V20" stroke-width="4"/></svg></button>
+<button id="mute" aria-label="声音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 10V14M7 5V19M12 2V22M17 7V17M22 10V14"/><path d="M1 1L23 23"/></svg></button>
+<button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></nav></header>
+<footer><span id="stage">01　/　视界</span><span id="time">T − 00:36</span></footer>
+<div id="start"><button id="go">启动坠落<svg viewBox="0 0 24 24"><path d="M4 4L12 12L20 4M4 12L12 20L20 12"/></svg></button><div id="warning">含强光、快速运动与低频音效</div></div>
+<div id="cue"></div><div id="progress"></div>
+<div id="finish"><b>RIFT</b><span>断界　 /　 MOLT II</span><button id="again">再次坠落</button><a href="../">↖　鲸落之前</a></div>
+<script id="frag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 res,look;
+uniform float t,u,boost;
+uniform sampler2D tex;
+out vec4 outColor;
+#define S smoothstep
+#define TAU 6.2831853
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float n(vec2 p){return texture(tex,p/256.).r;}
+float fb(vec2 p){return .49*n(p)+.255*n(p*2.14)+.14*n(p*4.23)+.077*n(p*8.72)+.038*n(p*17.53);}
+float stars(vec2 p,float z){
+vec2 a=p*z,b=floor(a);
+float id=hash(b);
+vec2 q=fract(a)-.5;
+return pow(id,17.)*(.0015/(.001+dot(q,q))+.06*exp(-dot(q,q)*16.));
+}
+vec3 fire(float v){return vec3(1.45,.38,.07)*v+vec3(.23,.36,.24)*v*v+vec3(.0,.04,.09)*v*v*v;}
+vec3 hole(vec2 p){
+float rush=pow(clamp(t/12.,0.,1.),10.);
+float zoom=.31+.012*sin(u*.37)+.13*S(0.,9.,t)+2.25*rush;
+p+=look*.050;
+p=rot(-.22-.08*sin(u*.19)-rush*.65)*p/zoom;
+float r=length(p),a=atan(p.y,p.x);
+vec2 warp=p*(1.-.8/(r*r+.3));
+float neb=fb(warp*1.7+vec2(12.,29.));
+vec3 c=vec3(.21,.21,.29)*pow(neb,4.)+vec3(.84,.83,1.)*(stars(warp,37.)+stars(warp,78.)*.47+stars(warp,14.)*1.2);
+c+=vec3(.22,.082,.034)*pow(neb,2.)/(.2+abs(p.y));
+float edge=r-1.;
+float bend=1.31/(1.+pow(abs(p.x)*.82,3.6));
+
+float disk=0.;
+for(int i=0;i<2;i++){
+float s=i==0?1.:-1.;
+float y=p.y-bend*s*(i==0?1.:.83);
+float rad=length(vec2(p.x,y*(i==0?4.9:8.)));
+float ang=atan(y*5.,p.x);
+float rad2=rad+.038*fb(p*9.);
+float flow=fb(vec2(rad2*12.,sin(ang+u*.31)*2.+u*.42+rad*.72));
+float streak=fb(vec2(rad2*75.+flow*4.,ang*3.+u*.8));
+float e=pow(max(0.,flow*.7+streak*.77),3.)+.15;
+disk+=e*S(.98,1.6,rad)*exp(-.64*max(rad-1.6,0.))*(i==0?2.1:.78);
+}
+float side=.78-.34*sin(a-.9);
+float rim=.044/(abs(edge)+.013)+.34*exp(-abs(edge)*5.);
+float slit=abs(p.y+.13+.085*cos(p.x*1.75));
+float streak=.049/(slit+.018)*exp(-abs(p.x)*.33);
+float dust=fb(vec2(p.x*1.2-u*.8,p.y*44.+sin(p.x*1.5)*2.));
+c+=fire(side*(disk+rim));
+c*=S(-.005,.006,edge);
+c+=fire((streak*(.65+dust)+exp(-slit*10.)*.38)*(.3+.7*S(.7,1.05,r)));
+c+=fire(.034/(abs(edge)+.009)*(.66+.4*neb));
+c+=vec3(1.,.33,.055)*.14/(.12+abs(p.y+.13))*exp(-abs(p.x)*.22)*S(.55,1.3,r);
+return c;
+}
+vec3 tunnel(vec2 p){
+float r=length(p)+.001,a=atan(p.y,p.x);
+float d=log(r),speed=t-12.+boost;
+float theta=a+.22*sin(d*2.-t*1.4)+.3*d+t*.43;
+vec2 q=vec2(cos(theta),sin(theta));
+float grain=fb(q*28.+vec2(d*1.3-speed*5.));
+float rays=n(q*260.+d*4.-speed*12.);
+float v=pow(grain,4.)*(1.+rays*rays*6.)+.07;
+float ring=fract(d*1.3-speed*2.);
+v+=.018/(.026+abs(ring-.5))*grain;
+vec3 col=mix(vec3(1.7,.32,.04),vec3(.11,.53,1.5),S(12.,16.,t));
+float core=.075/(r+.012);
+return col*(v*(r+.19)+core)+vec3(pow(v*.56,3.)+core*core);
+}
+float box3(vec3 p,vec3 b){vec3 q=abs(p)-b;return max(q.x,max(q.y,q.z));}
+vec3 eye(vec2 p){
+float wake=S(27.5,30.,t);
+p*=1.12-.15*wake;
+p.x+=.115*(1.-S(29.28,29.55,t))-.06*(1.-S(30.12,30.42,t));
+p+=look*.095;
+float r=length(p),a=atan(p.y,p.x);
+vec2 q=vec2(cos(a),sin(a));
+float iris=fb(q*58.+r*3.2+vec2(sin(r*17.+u)*.6));
+float veins=n(q*187.+r*11.);
+float thread=pow(iris+.21*veins,3.)*(.49+fb(p*13.));
+float lid=abs(p.y)+p.x*p.x*.38;
+float pupil=length(p*vec2(2.6+sin(u*3.)*.27,1.));
+float edge=.225+.012*sin(19.*a)+.013*veins+.11*S(31.3,32.7,t);
+float lum=(.3+2.5*thread)*(1.-S(.25,.47,r))+.2*veins;
+lum+=.011/(.006+abs(pupil-edge))+.007/(.006+abs(r-.42));
+vec3 c=vec3(2.,.095,.025)*lum+vec3(.34,.23,.053)*lum*lum;
+c*=S(edge-.002,edge+.005,pupil);
+c*=1.-S(.40,.44,r);
+c+=vec3(.41,.023,.008)*fb(p*21.)*S(.41,.45,r);
+c+=vec3(1.,.38,.23)*.57*exp(-1600.*dot(p-vec2(.095,.15),p-vec2(.095,.15)));
+float blink=.46*(1.-S(32.5,33.15,t));
+c*=1.-S(blink-.12,blink,lid);
+c+=vec3(.91,.026,.008)*.006/(.012+abs(lid-blink))*S(0.,.2,blink);
+return c;
+}
+vec3 city(vec2 p){
+float sec=t-19.,d=0.,id=0.,h=0.;
+float roll=1.54*(1.-S(19.,25.,t))+.09*sin(sec*1.2);
+p=rot(roll)*p;
+vec3 ro=vec3(.23*sin(sec)*1.4,.29*sin(sec*1.3),sec*5.+.031*sec*sec*sec+boost*2.);
+vec3 rd=normalize(vec3(p,1.05));
+vec3 q,b;
+for(int i=0;i<64;i++){
+vec3 v=ro+rd*d;
+vec2 cell=floor(v.yz);
+id=hash(cell+sign(v.x)*2.);
+b=vec3(3.35+id*1.87,.471,.46);
+q=vec3(abs(v.x)-6.65,fract(v.yz)-.5);
+h=box3(q,b);
+if(h<.003+d*.0007||d>58.)break;
+vec2 wall=(.5005-sign(rd.yz)*q.yz)/max(abs(rd.yz),vec2(.00001));
+d+=max(max(0.,1.42-abs(v.x)),min(h,min(wall.x,wall.y)));
+}
+float light=exp(-abs(p.x)*6.);
+vec3 c=vec3(.16,.49,1.4)*light;
+if(d<58.){
+vec3 e=abs(abs(q)-b);
+float line=1.-S(.003,.018,min(max(e.x,e.z),max(e.y,e.z)));
+float panel=step(.85,fract(q.y*6.))*step(.3,fract(q.z*11.));
+float k=fb(q.zy*13.+id*60.);
+c=vec3(.18,.37,.61)*(.22+k)*(.02+id*.35+line*.8+panel*.21)*(e.x<.025?1.:.16);
+if(id>.83)c+=vec3(.4,1.,2.)*(1.-S(.005,.019,abs(q.y+.23)))*step(.08,abs(q.z));
+c=mix(c,vec3(.16,.38,.89),1.-exp(-d*.011));
+}
+float cut=abs(p.x);
+float w=.006+.02*S(23.,29.,t)+pow(S(29.,33.,t),5.)*1.6;
+vec3 ray=vec3(.19,.59,1.)*(.025/(cut+.012)+.069/(length(p)+.009));
+c+=ray+ray*ray*.37+vec3(3.)*(1.-S(w,w+.008,cut));
+return c;
+}
+void main(){
+vec2 uv=gl_FragCoord.xy/res;
+vec2 p=(uv-.5)*res/min(res.x,res.y);
+float shake=.0006+.006*S(6.,11.9,t)*(1.-S(12.,19.,t))+.002*S(21.,29.,t);
+p+=shake*(vec2(hash(vec2(u,1.)),hash(vec2(u,2.)))-.5);
+vec3 c;
+if(t>=33.25){outColor=vec4(0.,0.,0.,1.);return;}
+if(t<12.) c=hole(p);
+else if(t<19.)c=tunnel(p+look*.09);
+else {
+float aperture=1.6*pow(S(26.6,31.,t),2.5);
+float lip=abs(p.x+.09*p.y)-aperture;
+if(lip<0.)c=eye(p);
+else c=city(p+look*.08-vec2(sign(p.x+.09*p.y)*aperture,0.));
+if(t>26.6)c+=vec3(.32,.59,.92)*S(26.6,27.8,t)*.019/(.006+abs(lip));
+}
+float flash=pow(S(10.95,12.,t),3.)*(1.-S(12.,13.5,t))+S(18.1,19.,t)*(1.-S(19.,20.1,t));
+c+=vec3(3.9,3.3,2.9)*flash;
+c=1.-exp(-c*1.34);
+c*=1.-.67*pow(length(uv-.5),2.);
+if(t>=32.95)c*=1.-S(32.95,33.25,t);
+c+=.041*(hash(gl_FragCoord.xy+fract(u)*431.)-.5);
+outColor=vec4(c,1.);
+}
+</script>
+<script>
+const $=id=>document.getElementById(id),sky=$('universe'),rock=$('rock'),ctx=rock.getContext('2d'),gl=sky.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true})
+let program,uniform={},W,H,scale=1,quality=.95,mode=0,paused=false,time=0,u=0,x=0,y=0,dx=0,dy=0,boost=0,hold=false
+const {max,min,cos,sin,PI,abs,exp,pow,sqrt,random}=Math,clamp=v=>max(0,min(1,v)),mix=(a,b,v)=>a+(b-a)*v
+function setup(){
+if(!gl)return
+let pr=program=gl.createProgram()
+for(let [type,src] of [[gl.VERTEX_SHADER,`#version 300 es
+void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`],[gl.FRAGMENT_SHADER,$('frag').textContent]]){
+let shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader)
+if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader))
+gl.attachShader(pr,shader)}
+gl.linkProgram(pr)
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr))
+gl.useProgram(pr)
+for(let name of ['res','look','t','u','boost'])uniform[name]=gl.getUniformLocation(pr,name)
+let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex)
+gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,Uint8Array.from({length:65536},()=>random()*256))
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+}
+setup()
+function resize(){
+W=innerWidth;H=innerHeight;scale=min(2,devicePixelRatio)
+rock.width=W*scale;rock.height=H*scale
+let d=min(devicePixelRatio,1.6,sqrt(1600000/W/H))*quality
+sky.width=W*d;sky.height=H*d
+if(gl)gl.viewport(0,0,sky.width,sky.height)
+}
+onresize=resize;resize()
+function backdrop(){
+if(!gl)return
+gl.uniform2f(uniform.res,sky.width,sky.height);gl.uniform2f(uniform.look,x,y)
+gl.uniform1f(uniform.t,time);gl.uniform1f(uniform.u,u);gl.uniform1f(uniform.boost,boost)
+gl.drawArrays(gl.TRIANGLES,0,3)
+}
+const debrisField=Array.from({length:520},(_,i)=>[random()*6.283,random(),random(),random(),random()])
+const hull=[
+[[-.2,-.4],[-1.6,-.08],[-1.48,.11],[-.24,.12],[-.16,.21],[.06,.23],[.23,.12],[1.47,.1],[1.64,-.07],[.2,-.4]],
+[[-.24,.1],[-.18,-.33],[0,-.62],[.18,-.33],[.24,.1],[.1,.31],[-.1,.31]],
+[[-.83,.09],[-.69,-.34],[-.63,-.32],[-.55,.1]],
+[[.83,.09],[.69,-.34],[.63,-.32],[.55,.1]]]
+function polygon(points,c,l,w){
+ctx.beginPath()
+for(let [a,b] of points)ctx.lineTo(a,b)
+ctx.closePath();ctx.fillStyle=c;ctx.fill()
+if(l){ctx.strokeStyle=l;ctx.lineWidth=w;ctx.stroke()}
+}
+function haze(x,y,r,c){
+let g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,c.slice(0,7)+'00');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)
+}
+function vessel(){
+let m=min(W,H),k=clamp(time/8),a=(1-k)*.24
+ctx.save()
+ctx.translate(W*.5+m*(-.36*(1-k)+.06*sin(u*.8)+x*.08),H*.5+m*(.20*(1-k)+.014*sin(u*1.2)+y*.07))
+let v=m*(.01+.036*(1-k)+.056*sin(PI*k))
+ctx.scale(v,v);ctx.rotate(-.2+sin(u*.84)*.21+k*k*2.8)
+if(time<7.9){
+for(let q of hull)polygon(q,'#090b0f','#ffbf7c',.022)
+for(let s of [-1,1]){
+polygon([[.23*s,-.38],[1.6*s,-.08],[.4*s,-.04]],'#43241e')
+for(let i=0;i<3;i++){
+let X=s*(.24+.13*i)
+haze(X,.145,.33,'#31aaffdd')
+ctx.fillStyle='#d8ffff';ctx.fillRect(X-.042,.1,.084,.038)
+}
+ctx.fillStyle='#ff3a16';ctx.fillRect(s*1.47,.012,.064,.036)
+ctx.fillStyle='#b3dfff55';ctx.fillRect(s*.63,-.52,.012,.36)
+}
+}else{
+let f=time-7.9
+haze(0,0,3+f*15,'#ff6d16ee');haze(0,0,2+f*6,'#ffffffcc')
+for(let [a,b,c,d] of debrisField.slice(0,100)){
+ctx.fillStyle=d>.5?'#ffc075':'#160d0a'
+ctx.fillRect(cos(a)*b*f*29,sin(a)*b*f*21,c*.45,c*.22)
+}
+}
+ctx.restore()
+}
+function fallback(){
+let m=min(W,H),r=m*(.31+.34*(time/12)**6)
+ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-.22-u*.02)
+ctx.fillStyle='#030408';ctx.fillRect(-W-H,-W-H,2*(W+H),2*(W+H))
+if(time>28.4&&time<33.25){
+ctx.rotate(.22+u*.02);ctx.scale(1,max(.002,clamp((33.15-time)*2)))
+haze(0,0,m*.68,'#ff2800')
+for(let [a,b,c,d] of debrisField){
+ctx.strokeStyle=d<.45?'#ffbe5f':'#ff4210';ctx.lineWidth=1+b*3
+ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(cos(a)*m*.42,sin(a)*m*.42);ctx.stroke()
+}
+ctx.fillStyle='black';ctx.beginPath();ctx.ellipse(x*m*.08,-y*m*.05,m*.092,m*.235,0,0,PI*2);ctx.fill()
+}else if(time<12){
+haze(0,0,r*2.2,'#ff6719')
+for(let i=0;i<130;i++){
+ctx.beginPath();ctx.ellipse(0,0,r*(1.25+i*.023),r*(.23+i*.0024),0,0,PI*2)
+ctx.strokeStyle=i%6?'#ff721657':'#ffe39fb0';ctx.stroke()
+}
+ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.fillStyle='#020204';ctx.fill();ctx.strokeStyle='#ffffcf';ctx.lineWidth=4;ctx.stroke()
+}else if(time<33.25){
+haze(0,0,m,'#0b61c8');haze(0,0,m*.33,'#d0ffff')
+if(time>19){
+ctx.rotate(1.45*clamp((25-time)/6));ctx.fillStyle='#defaff';let width=m*(.01+clamp((time-29)/4)**6);ctx.fillRect(-width,-H-W,width*2,2*(H+W))
+}
+}
+ctx.restore()
+}
+function debris(){
+let m=min(W,H)
+ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,W,H)
+if(!gl)fallback()
+if(time>=32.85)return
+ctx.save();ctx.translate(W*.5,H*.5)
+let tunnel=time>=12&&time<19,blue=time>14,fast=time>19
+let speed=.014*u+.0012*time**3+boost*.32
+for(let [a,b,c,d,e] of debrisField){
+let f=(b+speed*(.25+d*.6))%1
+let r=(fast||tunnel?.01:.24*(1-clamp(time/9)))+f*f*1.24
+let theta=a+(fast?0:u*.052)+.12*sin(u*.3+d*5)
+let vx=cos(theta)*r*m,vy=sin(theta)*r*m
+if(abs(vx)>W*.61||abs(vy)>H*.64)continue
+ctx.globalAlpha=clamp(f*6)*(time<12?1-clamp(time-11):.62)*(1-clamp(time-27.6))
+if(time<11&&c>.77){
+let sz=(.005+.055*e**4)*m*f*f
+ctx.save();ctx.translate(vx+x*sz*2,vy+y*sz*2);ctx.rotate(a+u*(d-.5));ctx.scale(sz,sz*(.56+.39*sin(u+e*7)))
+polygon([[-1,-.47],[-.33,-1],[.74,-.74],[1,.26],[.28,1],[-.52,.76]],'#09080a','#d46b32',.037)
+polygon([[-1,-.47],[-.33,-1],[.74,-.74],[.18,-.19]],'#6e3923')
+polygon([[.18,-.19],[1,.26],[.28,1]],'#211619');ctx.restore()
+}else{
+let l=tunnel?.07+.27*c:fast?.014+c*.106:.002+.006*d+time**4*.000009
+ctx.strokeStyle=blue?'#b8eeff':d>.6?'#ff9e51':'#ffedce'
+ctx.lineWidth=.35+e*f*1.2
+ctx.beginPath();ctx.moveTo(vx,vy);ctx.lineTo(vx*(1+l)+.45,vy*(1+l));ctx.stroke()
+}}
+ctx.restore()
+if(time<9.1){ctx.globalAlpha=1-clamp(time-8.1);vessel();ctx.globalAlpha=1}
+}
+</script>
+<script>
+let audio,master,engine,zero,muted=false,last=0,elapsed=0,frames=0,then=0
+function score(){
+if(!window.AudioContext&&!window.webkitAudioContext)return
+if(audio)audio.close()
+audio=new (window.AudioContext||window.webkitAudioContext)()
+audio.resume()
+let ac=audio,bus=ac.createGain(),lim=ac.createDynamicsCompressor()
+master=ac.createGain();master.gain.value=muted?0:.55
+lim.threshold.value=-15;lim.ratio.value=9
+bus.connect(lim).connect(master).connect(ac.destination)
+let noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),data=noise.getChannelData(0)
+for(let j=0;j<data.length;j++)data[j]=random()*2-1
+zero=ac.currentTime+.07
+function tone(start,len,from,to,volume,attack=.01,type='sine',pan=0){
+let o,g=ac.createGain(),f,when=zero+start
+if(type==='noise'){
+o=ac.createBufferSource();o.buffer=noise;o.loop=true
+let b=ac.createBiquadFilter();b.type='lowpass';f=b.frequency;o.connect(b);b.connect(g)
+}else{
+o=ac.createOscillator();o.type=type;f=o.frequency;o.connect(g)
+}
+let spatial=ac.createStereoPanner();spatial.pan.value=pan
+g.connect(spatial).connect(bus)
+f.setValueAtTime(from,when);f.exponentialRampToValueAtTime(to,when+len)
+g.gain.setValueAtTime(.0001,when);g.gain.linearRampToValueAtTime(volume,when+attack)
+g.gain.exponentialRampToValueAtTime(.0001,when+len)
+o.start(when);o.stop(when+len+.02)
+}
+function impact(s,power=1){
+tone(s,2.9,122,26,.62*power,.023)
+tone(s,4,65,32,.37*power,.08,'triangle')
+tone(s,2.2,2800,60,.32*power,.016,'noise')
+tone(s+.08,3.7,710,45,.37*power,.07,'noise')
+}
+impact(0,.8)
+for(let [s,len,hz] of [[0,11,49],[4,7,46.25],[7.9,4,36.71],[12,7,73.42],[19,8,55],[22,6,51.91],[27.6,5.4,38.89]]){
+for(let i=0;i<5;i++){
+let hz1=hz*[1,1.007,1.5,2,3.01][i]
+tone(s,len,hz1,hz1*.94,.24/(i+1),len*.42,'triangle',sin(i*4)*.63)
+}}
+for(let i=0;i<9;i++){
+let s=1.1+i*1.07-i*i*.035
+tone(s,.45,104,44,.3);tone(s+.23,.33,86,40,.19)
+}
+tone(.2,12,80,1700,.39,10.9,'noise')
+tone(6,6,89,422,.076,5.75,'sine',-.43)
+impact(7.9);impact(12,.94)
+tone(12,7,2900,180,.26,.16,'noise')
+for(let i=0;i<12;i++){
+tone(12+i*.35,2.4,118+i*5,760+i*14,.051,1.6,'sine',sin(i*3.4))
+}
+tone(14,5,100,4800,.23,4.75,'noise')
+impact(19)
+for(let i=0;i<17;i++){
+let s=19+i*.624-.009*i*i
+tone(s,.8,760,55,.33,.07,'noise',i%2?.7:-.7)
+tone(s,.6,146,41,.32,.016,'triangle')
+}
+tone(20,7.6,74,890,.067,7.15,'triangle')
+tone(24,3.6,160,5000,.28,3.42,'noise')
+impact(27.85,1.12)
+for(let i=0;i<3;i++){tone(29+i*1.41,.62,91,31,.49);tone(29.24+i*1.41,.45,78,32,.23)}
+tone(32.6,.63,1400,38,.47,.15,'noise')
+tone(33.15,2.7,55,29,.21)
+let motor=ac.createOscillator()
+engine=ac.createGain();engine.gain.value=0;motor.type='triangle';motor.frequency.value=82
+motor.connect(engine).connect(bus);motor.start();motor.stop(zero+33)
+}
+function cue(s){if($('cue').textContent!==s)$('cue').textContent=s;$('cue').style.opacity=s?1:0}
+function begin(){
+if(mode===1)return
+mode=1;time=boost=0;paused=hold=false
+document.body.className='live';$('pauseicon').setAttribute('d','M8 4V20M16 4V20')
+try{score()}catch(e){console.warn(e);audio=null}
+then=performance.now();last=then
+}
+function pause(){
+if(mode!==1)return
+paused=!paused;hold=false
+if(audio){if(paused)audio.suspend();else audio.resume()}
+$('pauseicon').setAttribute('d',paused?'M7 5L18 12L7 19Z':'M8 4V20M16 4V20')
+cue(paused?'已暂停':'')
+last=performance.now()
+}
+$('stop').onclick=pause;$('go').onclick=$('again').onclick=begin
+$('mute').onclick=()=>{
+muted=!muted;$('mute').setAttribute('aria-pressed',!muted)
+if(master&&audio)master.gain.setTargetAtTime(muted?0:.55,audio.currentTime,.025)
+}
+if(!document.fullscreenEnabled)$('full').hidden=true,$('full').style.display='none'
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+onkeydown=e=>{
+if(e.repeat||e.target.tagName==='BUTTON'&&e.code==='Enter')return
+if(e.code==='Space'){e.preventDefault();if(mode===1)pause();else begin()}
+if(e.code==='KeyM')$('mute').click()
+}
+function pointer(e){dx=clamp(e.clientX/W)*2-1;dy=1-clamp(e.clientY/H)*2}
+onpointermove=pointer
+onpointerdown=e=>{if(!e.target.closest('button,a')){pointer(e);hold=true}}
+onpointerup=onpointercancel=()=>{hold=false;dx=dy=0}
+document.onvisibilitychange=()=>{if(document.hidden&&mode===1&&!paused)pause()}
+sky.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mode===1&&!paused)pause()})
+sky.addEventListener('webglcontextrestored',()=>{setup();resize()})
+function frame(ms){
+requestAnimationFrame(frame)
+if(paused||mode===2||document.hidden)return
+let dt=(ms-last)*.001
+if(dt<(mode===0?1/31:1/65))return
+last=ms
+if(mode===1){
+time=audio&&audio.state==='running'?max(0,audio.currentTime-zero):time+dt
+if(time>=36){
+mode=2;document.body.className='over';cue('');$('progress').style.transform='scaleX(0)';return
+}
+$('time').textContent='T − 00:'+String(Math.ceil(36-time)).padStart(2,'0')
+$('stage').textContent=time<12?'01　/　视界':time<19?'02　/　潮汐':time<27.8?'03　/　断层':'04　/　回望'
+$('progress').style.transform='scaleX('+time/36+')'
+cue(time>1&&time<5&&!hold?'按住加速　·　滑动偏转':'')
+}
+let f=1-exp(-dt*6)
+x=mix(x,dx,f);y=mix(y,dy,f)
+let power=hold&&mode===1&&time<27?1:0
+boost+=power*min(dt,.1)*2.4
+if(audio&&engine&&mode===1)engine.gain.setTargetAtTime(power*.15,audio.currentTime,.09)
+u+=min(dt,.12)*(1+power*2.9)
+backdrop();debris()
+frames++;elapsed+=dt
+if(elapsed>1.6){
+if(frames/elapsed<23&&quality>.52){quality=max(.5,quality*.8);resize();backdrop();debris()}
+frames=elapsed=0
+}
+}
+requestAnimationFrame(frame)
+</script></html>
