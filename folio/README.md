@@ -23,3 +23,11 @@ npm install --no-save howler@2.2.4 idb@8.0.4 lucide@1.91.0 jsmediatags@3.9.7 esb
 npx esbuild vendor.mjs --bundle --minify --outfile=vendor.js
 cp node_modules/jsmediatags/dist/jsmediatags.min.js tags.js
 ```
+
+## FOLIO nano
+
+[整机](./?mode=device) · [纯屏](./?mode=screen) · [原音乐库](./?mode=library)
+
+沿环滑动或滚动鼠标滚轮，中心键确认，MENU 逐层返回。播放界面中心键在音量与进度之间切换。可直接滑动专辑，按 F 切换视图，方向键选择，回车确认，空格播放，Esc 返回。通过音乐库左上角的品牌按钮回到播放器。
+
+Cover Flow 使用 [NorthStarXyzz/coverflow](https://github.com/NorthStarXyzz/coverflow/tree/4d25596e903aab13d74642883aea6e90a0475371) 的 MIT 版本，保留声明见 FLOW-NOTICES.txt。flow.js 从 src/index.ts 用 esbuild --bundle --global-name=FlowLib 构建，flow.css 来自上游 src/style.css。本项目为独立设计，与 Apple 无隶属关系。

@@ -31,6 +31,50 @@ for(let j=0;j<12;j++){
 let u=90+r()*253,v=230+r()*146,h=r()*9+3
 g.strokeStyle='#071135';g.lineWidth=1.6;g.beginPath();g.moveTo(u-h,v-h*.4);g.quadraticCurveTo(u-1,v-4,u,v);g.quadraticCurveTo(u+3,v-6,u+h,v-h*.8);g.stroke()
 }
+if(i>0){
+ g.save()
+ if(i===1){
+ fill(0,0,860,860,'#ed4923')
+ g.translate(430,400)
+ for(let j=0;j<76;j++){
+ g.rotate(.0827);g.fillStyle=j%3?'#511025':'#ffbf5e'
+ g.beginPath();g.ellipse(138,20,209-j*.8,45,0,0,2*PI);g.fill()
+ }
+ g.beginPath();g.arc(0,0,119,0,PI*2);g.fillStyle='#fbe9c9';g.fill()
+ g.beginPath();g.arc(0,0,88,0,PI*2);g.fillStyle='#1c1724';g.fill()
+ }else if(i===2){
+ fill(0,0,860,860,grad(0,860,'#072a2b','#357a6d','#0a302b'))
+ for(let j=0;j<45;j++){
+ let X=r()*980-60,Y=r()*1000
+ g.save();g.translate(X,Y);g.rotate(r()*2-1)
+ let h=65+r()*222
+ g.fillStyle=grad(-h,h*2,'#e6ffc7cc','#75d599aa','#042d2f88')
+ g.beginPath();g.moveTo(0,h);g.quadraticCurveTo(-h*.54,0,0,-h);g.quadraticCurveTo(h*.54,0,0,h);g.fill()
+ for(let k=0;k<17;k++){g.beginPath();g.moveTo(0,h-k*h*.103);g.lineTo(h*.23*sin(PI*k/17),h-k*h*.103-h*.24);g.strokeStyle='#dfffff57';g.stroke()}
+ g.restore()
+ }
+ }else if(i===3){
+ fill(0,0,860,860,'#140d2d')
+ for(let j=0;j<800;j++)fill(r()*860,r()*860,2,2,'#aa95f9')
+ g.translate(427,411);g.rotate(-.49)
+ for(let j=0;j<8;j++){
+ g.strokeStyle='#aea2fccc';g.lineWidth=2;g.beginPath();g.ellipse(0,0,390+j*25,80+j*8,0,0,PI*2);g.stroke()
+ }
+ let sphere=g.createRadialGradient(-123,-154,0,31,73,321)
+ ;['#ffe0c6','#d480f6','#6742be','#190e32','#866af1'].forEach((c,i)=>sphere.addColorStop(i*.25,c))
+ g.beginPath();g.arc(0,0,274,0,PI*2);g.fillStyle=sphere;g.fill()
+ for(let j=0;j<8;j++){g.beginPath();g.ellipse(0,0,390+j*25,80+j*8,0,0,PI);g.stroke()}
+ }else{
+ fill(0,0,860,860,'#e8c07f')
+ for(let j=0;j<15;j++){
+ g.fillStyle=j%2?'#c16532':'#422627'
+ g.beginPath();g.moveTo(0,860)
+ for(let x=0;x<=860;x++)g.lineTo(x,255+j*48+112*sin(x/220+j*.43)+38*cos(x/95+j*.25))
+ g.lineTo(860,860);g.fill()
+ }
+ }
+ g.restore()
+}
 let data=g.getImageData(0,0,860,860)
 for(let j=0;j<data.data.length;j+=4){let f=(r()-.5)*42;for(let z=0;z<3;z++)data.data[j+z]+=f}
 g.putImageData(data,0,0)

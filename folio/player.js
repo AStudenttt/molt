@@ -56,7 +56,7 @@ $('caption').innerHTML=esc(a.title)+'<small>'+esc(a.artist)+'</small>'
 document.title=a.title+' · FOLIO'
 $('duration').textContent=fmt(a.duration)
 if('MediaMetadata' in window&&'mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:a.title,artist:a.artist,album:a.album,artwork:[{src:art(a)}]})
-controls();render();tick()
+controls();render();tick();window.nanoSync?.()
 }
 function controls(){
 let on=sound?.playing(),name=on?'pause':'play'
