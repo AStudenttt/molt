@@ -85,7 +85,7 @@ if(!queue.includes(a.id))queue.push(a.id)
 display()
 try{
 Howler.ctx?.resume()
-let url=urls[a.id]||(a.demo?await demoUrl(a):a.remote?await cloud.stream(a):null)
+let url=urls[a.id]||(a.demo?await demoUrl(a):null)
 if(g!==gen)return
 if(!url)throw Error('曲目文件不可用')
 let s=sound=new Howl({src:[url],format:[a.demo?'wav':a.format||'mp3'],html5:!!a.remote,
@@ -146,7 +146,7 @@ try{await db.put('tracks',a)}catch{temporary=true}
 restore(a);queue.push(a.id);count++;first??=find(id)
 }
 if(first&&!sound?.playing()&&!pending){resetAudio();current=first}
-view='home';hideSearch();display();save()
+view='home';hideSearch();display();save();if(count)window.nanoImported?.()
 toast(temporary?'存储不足，部分歌曲仅临时可用':count?'已导入 '+count+' 首音乐':'没有新的音频文件')
 }
 function showQueue(){
@@ -222,12 +222,6 @@ if(item===current){resetAudio();current=demos[0]}
 URL.revokeObjectURL(urls[id]);if(item.cover)URL.revokeObjectURL(item.cover)
 library=library.filter(a=>a.id!==id);queue=queue.filter(i=>i!==id);if(!queue.includes(current.id))queue.unshift(current.id)
 likes=likes.filter(i=>i!==id);delete lyrics[id];lists.forEach(l=>l.ids=l.ids.filter(i=>i!==id));display();break
-case 'cloud':
-if(cloud.user)return cloud.list()
-modal('网易云音乐 · 待联调','<p>连接自己部署的 Enhanced 兼容服务。登录及会员播放尚未实测。请勿填写陌生人提供的地址，服务端能接触你的登录会话。</p><input id="origin" type="url" placeholder="https://你的私人服务域名"><p id="err"></p>'+button('login','cloud','生成登录二维码','','black')+'<p>本站未配置公共接口。会话仅在当前页面内存中保留。</p>');break
-case 'login':return cloud.login($('origin').value.trim())
-case 'remote':return cloud.load(id)
-case 'logout':cloud.reset();if(current.remote){resetAudio();current=demos[0]}library=library.filter(a=>!a.remote);queue=queue.filter(i=>find(i));if(!queue.includes(current.id))queue.unshift(current.id);$('panel').close();view='home';display();break
 }
 save()
 }

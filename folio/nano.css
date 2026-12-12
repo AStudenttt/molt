@@ -110,3 +110,43 @@ body.nano>header,body.nano>main,body.nano>footer,body:not(.nano) #unit{display:n
 @media(max-width:400px){#ntop>.row{padding:0 2px}#switch button{padding:0 8px}#ntop .word{font-size:15px}#ntop .word a{width:22px!important}.bare #nkeys{gap:6px!important}}
 @media(max-height:570px){#variants{padding:7px 13px}#guide{display:none}}
 @media(prefers-reduced-motion:no-preference){body.nano #lcd{view-transition-name:display}#variants button{transition:transform .24s}#variants button.picked{transform:scale(1.08)}}
+#skyNano{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#unit{isolation:isolate;color:#171921;--rail:clamp(56px,10dvh,90px);--tint:#ffffff50;--edge:#ffffffad}
+#unit.night{color:#fff;--tint:#191d305c;--edge:#ffffff4a}
+#unit #ntop{display:flex;position:relative;z-index:4;margin:0 3.5vw;height:var(--rail);align-self:center}
+#unit.bare #device{position:absolute;top:var(--rail);height:calc(100% - var(--rail) - 82px);width:96%;left:2%;overflow:hidden;border-radius:23px}
+#unit.bare #lcd{height:100%;bottom:0}
+#unit.bare #topline{height:48px;background:linear-gradient(#191c24,#030304);font-size:15px}
+#unit.bare :is(#flow,#screenPage){top:48px}
+#unit.bare #screenPage{border-radius:16px 16px 0 0}
+#unit #nbase{position:relative;gap:10px}
+#unit .word{display:flex;align-items:center;gap:4px}
+.night .word em,.night #guide{color:#d2d8e7}
+#unit #switch,#unit #ntop .row,#unit #variants,#unit.bare #nkeys{border:1px solid var(--edge);background:var(--tint);box-shadow:inset 0 1px 1px var(--edge),0 6px 20px #10173013;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+#unit #switch{padding:4px;gap:0;isolation:isolate}
+#unit #switch button{width:82px;color:inherit;font-size:14px;padding:0;position:relative;background:none;box-shadow:none}
+#unit #switch .picked{font-weight:650}
+#slide{position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 4px);border-radius:25px;box-shadow:0 2px 7px #10173019;background:#ffffff65;overflow:hidden}
+#unit liquid-glass,#slide:after{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
+#slide:after{content:"";background:#ffffff70;box-shadow:inset 0 1px 2px #fffc,inset 0 -1px 1px #ffffff47}
+.night #slide:after{background:#20243750}
+#variants{position:relative;isolation:isolate}
+#unit #variants button,#nkeys button{position:relative;z-index:1}
+#variants liquid-glass,#nkeys liquid-glass{opacity:.78}
+#unit #ntop .row button{font:500 14px Arial,sans-serif;color:inherit;padding:0 12px}
+#ntop .row button+button:before{content:"";height:13px;border-left:1px solid currentColor;opacity:.25;margin-right:9px}
+#unit .nrow{font-weight:500}
+#unit #screenPage:not([hidden]){animation:none}
+#unit.bare .nrow.selected{background:linear-gradient(105deg,#293e81,#473e8b);border-radius:12px}
+#unit.bare #nkeys{bottom:12px}
+.notices a{display:block;color:#294dc3;padding:14px 0;border-top:1px solid #14141415}
+#panel{z-index:15}
+@media(prefers-reduced-motion:no-preference){#ntop{view-transition-name:navigation}}
+@media(max-width:660px){#unit #ntop{margin:0 2.5vw}#unit #ntop .word{font-size:16px;gap:0}#unit #ntop .word a{width:23px!important}#unit #switch button{width:52px;font-size:12px;min-height:31px}#unit #ntop .row{padding:0 4px}#unit #ntop .row button{font-size:12px;padding:0 5px}#ntop .row button+button:before{display:none}#unit.bare #device{border-radius:15px}}
+@media(max-width:360px){#unit #switch button{width:42px}#unit #ntop .row button{padding:0 3px}}
+@media(max-height:520px){#unit{--rail:47px}#unit #variants{padding:6px 12px}#unit.bare #nkeys{bottom:4px;padding:2px 10px}#unit.bare #device{height:calc(100% - var(--rail) - 58px)}#unit.bare #topline{height:34px}#unit.bare :is(#flow,#screenPage){top:34px}}
+#unit.bare #device{place-self:start;right:auto;bottom:auto;aspect-ratio:auto}
+#unit:not(.bare) #screenPage[data-page=menu] .nrow{height:11.11%;font-size:4.6cqh}
+#unit.bare #screenPage[data-page=menu] .nrow{height:clamp(42px,11.1%,64px)}
+#unit #screenPage{overscroll-behavior:contain}
+#unit.night #variants .picked{outline-color:white}

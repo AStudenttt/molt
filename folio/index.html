@@ -2,13 +2,13 @@
 <html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f2">
-<link rel="stylesheet" href="../transitions.css"><title>FOLIO · 音乐收藏室</title><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="nano.css">
+<link rel="stylesheet" href="../transitions.css"><title>FOLIO nano · 随身听</title><link rel="stylesheet" href="flow.css"><link rel="stylesheet" href="nano.css">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <body class="nano">
-<header><div class="identity"><a href="../" aria-label="返回首页" title="返回首页" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;pointer-events:auto;color:inherit;vertical-align:middle"><svg style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><button class="brand" data-n="device" title="返回随身听"><img src="icon.svg" alt="">FOLIO<small>nano</small></button></div>
-<nav id="nav"><button data-act="home" class="active">音乐库</button><button data-act="likes">喜欢</button><button data-act="lists">歌单</button><button data-act="cloud">网易云</button></nav>
+<header hidden inert><div class="identity"><a href="../" aria-label="返回首页" title="返回首页" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;pointer-events:auto;color:inherit;vertical-align:middle"><svg style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><button class="brand" title="返回随身听"><img src="icon.svg" alt="">FOLIO<small>nano</small></button></div>
+<nav id="nav"><button data-act="home" class="active">歌曲</button><button data-act="likes">喜欢</button><button data-act="lists">歌单</button></nav>
 <div class="row"><button data-act="search" title="搜索"><i data-lucide="search"></i></button><button class="pill black" data-act="add"><i data-lucide="plus"></i>导入<span class="wide">音乐</span></button></div></header>
 <main>
 <section id="hero"><div id="sky"></div><div class="copy">
@@ -34,5 +34,5 @@
 <div id="toast" role="status"></div>
 <input type="file" id="files" accept="audio/*,.mp3,.flac,.wav,.ogg,.m4a,.aac,.opus" multiple hidden>
 <input type="file" id="lrc" accept=".lrc,.txt" hidden>
-<script src="vendor.js"></script><script src="tags.js"></script><script src="art.js"></script><script src="cloud.js"></script><script src="player.js"></script>
-<script src="flow.js"></script><script src="nano.js"></script></body></html>
+<script src="vendor.js"></script><script src="tags.js"></script><script src="art.js"></script><script src="player.js"></script>
+<script src="flow.js"></script><script src="../glass/gsap.min.js"></script><script src="nano.js"></script></body></html>
