@@ -133,3 +133,9 @@ footer{gap:4px;padding-left:3vw;padding-right:3vw}#center,.right{width:auto;flex
 @media(min-width:741px) and (max-width:950px){header nav{position:static;transform:none;gap:14px}.identity .brand{font-size:23px}.identity img{width:27px}}
 @media(max-width:740px){.identity{gap:2px}.identity small{font-size:16px}header>.row{gap:5px}header .pill{padding:0 14px}}
 @media(max-width:360px){.identity small{display:none}}
+body:not(.nano) #nav{border-radius:32px;padding:4px 9px;background:#ffffff8c;box-shadow:inset 0 1px 1px white,0 3px 18px #3033440a;gap:3px}
+#nav button{padding:7px 16px;border-radius:24px;min-height:33px}
+#nav .active{background:#fff;box-shadow:0 2px 7px #16162817}
+#nav .active:after{display:none}
+@media(max-width:960px){#nav button{padding:7px 10px}}
+@media(max-width:360px){#nav button{padding:6px}}

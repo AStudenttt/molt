@@ -83,6 +83,10 @@ function refresh(){
  }
 }
 function show(name,title){
+ if(name!==page&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ const target=$(name==='flow'?'flow':'screenPage')
+ target.animate([{opacity:.25,translate:(name==='flow'?'-9px':'9px')+' 0'},{opacity:1,translate:'0 0'}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'})
+ }
  page=name;seeking=false;volTime=0
  $('screenPage').hidden=name==='flow'
  $('flow').hidden=name!=='flow'
@@ -134,16 +138,20 @@ function select(){
  else if(page==='now'){seeking=!seeking;volTime=0;refresh()}
  else rows[cursor]?.[1]()
 }
-function libraryMode(){
- document.body.classList.remove('nano');render();window.scrollTo(0,0)
+function changeView(fn){
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(fn)
+ else fn()
+}
+function libraryMode(){changeView(()=>{
+ document.body.classList.remove('nano');render();window.scrollTo(0,0)})
 }
 function act(n){
- if(n.startsWith('color'))return color(+n.slice(5))
+ if(n.startsWith('color'))return changeView(()=>color(+n.slice(5)))
  if(n.startsWith('choose')){cursor=+n.slice(6);return select()}
  switch(n){
  case 'device':case 'bare':
- document.body.classList.add('nano');unit.classList.toggle('bare',n==='bare')
- localStorage.setItem('folio:display',n);sync();break
+ changeView(()=>{document.body.classList.add('nano');unit.classList.toggle('bare',n==='bare')
+ localStorage.setItem('folio:display',n);sync()});break
  case 'library':libraryMode();break
  case 'import':$('files').click();break
  case 'menu':back();break

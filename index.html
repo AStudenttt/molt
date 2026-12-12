@@ -1,28 +1,25 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111112"><title>MOLT · 作品集</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101113"><title>MOLT · 作品集</title>
+<link rel="stylesheet" href="transitions.css">
 <style>
-*{box-sizing:border-box}body{background:#111112;color:#faf9f6;margin:auto;width:min(92%,1480px);font:15px Arial,"PingFang SC",sans-serif}header,footer,section,span{display:flex;align-items:center;justify-content:space-between}
-header{height:clamp(82px,13svh,148px)}h1{font-size:clamp(40px,5vw,78px);letter-spacing:-.085em;margin:0}small,footer,b{font:12px monospace;letter-spacing:.05em;color:#aaa}small:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#cefa65;margin-right:10px}
-main{display:grid;grid-template-columns:1fr 1fr;gap:22px 1.6vw}a{color:inherit;text-decoration:none}figure{margin:0;overflow:hidden;border-radius:15px;position:relative;height:clamp(190px,calc(37svh - 63px),28vw)}
-figure:before{content:'';position:absolute;inset:0;background:var(--art) center var(--y,45%)/cover no-repeat;transition:transform .65s cubic-bezier(.2,.7,.2,1)}
-section{padding:12px 2px 0;gap:12px}strong{font-size:clamp(18px,1.65vw,28px);letter-spacing:-.035em}span{gap:12px;color:#aaa;font-size:13px;margin-left:auto}svg{width:22px;stroke:currentColor;fill:none;stroke-width:1.6;transition:.3s}a:is(:hover,:focus-visible) svg{color:#cefa65;transform:translate(2px,-2px)}a:is(:hover,:focus-visible) figure:before{transform:scale(1.045)}
-footer{border-top:1px solid #333;margin-top:28px;padding:18px 0 24px}footer a:hover{color:white}
-@media(max-aspect-ratio:1/1){figure{height:31vw}main{row-gap:30px}section{gap:7px}span{font-size:12px}}
-@media(max-width:700px){main{grid-template-columns:1fr;gap:24px}figure{height:47vw}section{gap:12px}small{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*,:before{transition:none!important}}
-figure::before{display:none}figure{background:var(--art) center var(--y)/cover;isolation:isolate}
+*{box-sizing:border-box}body{width:min(93%,1560px);margin:auto;background:#101113;color:white;font:14px Arial,"PingFang SC",sans-serif}
+header,footer,.caption{display:flex;align-items:center;justify-content:space-between}header{height:clamp(76px,12svh,124px)}h1{font-size:clamp(39px,4vw,68px);letter-spacing:-.08em}small,footer{color:#c2c3c6;font:12px monospace;letter-spacing:.06em}
+small:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#cbff79;margin-right:10px}
+main{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,1.4vw,24px)}
+a{color:inherit;text-decoration:none}main a{position:relative;isolation:isolate;border-radius:24px;overflow:hidden;background:var(--art) center/cover;height:clamp(245px,calc(43svh - 34px),33vw);-webkit-tap-highlight-color:transparent}
 canvas{width:100%;height:100%;display:block}
-.lens{position:absolute;right:5%;bottom:10%;width:clamp(83px,9vw,134px);height:clamp(50px,5.4vw,76px);border-radius:80px;display:grid;place-items:center;box-shadow:0 5px 20px #0003;touch-action:none;cursor:grab;--x:30%;--y1:10%}
-liquid-glass,.lens:after{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
-.lens:after{content:"";background:radial-gradient(ellipse at var(--x) var(--y1),#fff6,transparent 60%),#1111;box-shadow:inset 0 1px 2px #fffe,inset 0 -1px 2px #fffa}
-.lens svg{position:relative;z-index:1;width:28px;filter:drop-shadow(0 1px 3px #0008)}
-a:nth-child(2) .lens svg{color:#141414;filter:none}
-.lens:active{cursor:grabbing}
-@media(max-width:1000px){.lens{width:80px;height:48px}}
-</style>
-<header><h1>MOLT</h1><small>作品索引　/　04</small></header>
-<main>
-<a href="./glass/"><figure style="--art:url(covers/glass.jpg);--y:50%"><canvas id="wall0"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall0" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>01</b><strong>Liquid Glass Lab</strong><span>液态玻璃实验室</span></section></a>
-<a href="./folio/"><figure style="--art:url(covers/nano.jpg);--y:46%"><canvas id="wall1"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall1" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>02</b><strong>FOLIO nano</strong><span>音乐播放器</span></section></a>
-<a href="./rift/"><figure style="--art:url(covers/rift.jpg);--y:32%"><canvas id="wall2"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall2" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>03</b><strong>RIFT · 断界</strong><span>视听体验</span></section></a>
-<a href="./voyage/"><figure style="--art:url(covers/sea.webp);--y:39%"><canvas id="wall3"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall3" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>04</b><strong>鲸落之前</strong><span>互动航行</span></section></a>
+.caption{position:absolute;bottom:14px;left:14px;right:14px;padding:0 20px;height:60px;border-radius:20px;isolation:isolate;overflow:hidden;box-shadow:0 4px 20px #0002;pointer-events:none}
+liquid-glass,.caption:before{position:absolute;inset:0;display:block;border-radius:inherit;z-index:-2}
+.caption:before{content:"";z-index:-1;background:linear-gradient(115deg,#13142194,#15162268),radial-gradient(ellipse at var(--light,15%) 0%,#fff5,transparent 65%);box-shadow:inset 0 1px 1px #fffb,inset 0 0 0 1px #fff4}
+liquid-glass:not(:defined){backdrop-filter:blur(12px)}
+strong{font-size:clamp(18px,1.6vw,26px);letter-spacing:-.03em}span{font-size:13px}main a:nth-child(2) .caption{color:#17181b}main a:nth-child(2) .caption:before{background:#ffffffb0}
+footer{padding:20px 0 24px;color:#97989e}
+@media(prefers-reduced-motion:no-preference){main a{transition:transform .32s ease,box-shadow .32s}main a:active{transform:scale(.991)}@media(hover:hover){main a:hover{box-shadow:0 0 0 1px #fff6}}}
+@media(max-width:960px){.caption{height:50px;left:9px;right:9px;bottom:9px;padding:0 13px}span{font-size:11px}}
+@media(max-width:710px){main{grid-template-columns:1fr}main a{height:clamp(198px,57vw,342px)}}
+@media(max-width:350px){span{font-size:10px}strong{font-size:16px}}
+</style><header><h1>MOLT</h1><small>作品索引　/　04</small></header><main>
+<a href="./glass/" style="--art:url(covers/glass.jpg);--y:50%"><canvas id="wall0"></canvas><div class="caption"><liquid-glass backdrop-selector="#wall0" renderer="webgl" lens-profile="player" strength=".21" blur="2" radius="20"></liquid-glass><strong>Liquid Glass Lab</strong><span>液态玻璃实验室</span></div></a>
+<a href="./folio/" style="--art:url(covers/nano.jpg);--y:46%"><canvas id="wall1"></canvas><div class="caption"><liquid-glass backdrop-selector="#wall1" renderer="webgl" lens-profile="player" strength=".21" blur="2" radius="20"></liquid-glass><strong>FOLIO nano</strong><span>音乐播放器</span></div></a>
+<a href="./rift/" style="--art:url(covers/rift.jpg);--y:32%"><canvas id="wall2"></canvas><div class="caption"><liquid-glass backdrop-selector="#wall2" renderer="webgl" lens-profile="player" strength=".21" blur="2" radius="20"></liquid-glass><strong>RIFT · 断界</strong><span>视听体验</span></div></a>
+<a href="./voyage/" style="--art:url(covers/sea.webp);--y:39%"><canvas id="wall3"></canvas><div class="caption"><liquid-glass backdrop-selector="#wall3" renderer="webgl" lens-profile="player" strength=".21" blur="2" radius="20"></liquid-glass><strong>鲸落之前</strong><span>互动航行</span></div></a>
 </main><footer>MOLT　/　2026<a href="https://github.com/AStudenttt/molt">GitHub ↗</a></footer><script type="module" src="home.js"></script></html>

@@ -1,0 +1,10 @@
+@view-transition{navigation:auto}
+@keyframes arrive{from{opacity:0;transform:translateY(7px) scale(.993)}}
+@keyframes depart{to{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+::view-transition-old(root){animation:depart .19s ease-out both}
+::view-transition-new(root){animation:arrive .34s cubic-bezier(.2,.7,.2,1) both}
+::view-transition-group(display){animation-duration:.46s;animation-timing-function:cubic-bezier(.22,.75,.2,1)}
+button{transition:background-color .22s,color .22s,box-shadow .22s,opacity .22s}
+}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s!important}}

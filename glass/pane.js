@@ -12,13 +12,13 @@ face.lastChild.textContent=t.toTimeString().slice(0,5)
 }
 function place(x,y){
  X=x;Y=y
- let left=(innerWidth-width)*x+'px',top=(innerHeight-height)*y+'px'
+ let pad=innerHeight<290?30:0;let left=(innerWidth-width)*x+'px',top=pad+(innerHeight-height-pad)*y+'px'
  for(let el of [lens,face]){el.style.left=left;el.style.top=top}
  obj?.updateMetrics?.();mod?.refresh?.()
 }
 function configure(p,m,r,x,y){
  kind=m;radius=r
- width=Math.min(innerWidth*.76,innerHeight*(m===1?.53:1.18),m===1?225:338)
+ width=Math.min(innerWidth*(innerWidth<240 ? .66 : .76),innerHeight*(m===1?.53:1.18),m===1?225:338)
  height=m===1?width:m===2?width*.32:width*.58
  let round=m===0?Math.round(height*r/200):Math.ceil(height/2)
  for(let el of [lens,face])Object.assign(el.style,{width:width+'px',height:height+'px',borderRadius:round+'px'})

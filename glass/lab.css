@@ -1,0 +1,25 @@
+body{--accent:#c4f796;background:#101114}
+header nav,.segment,aside{background:linear-gradient(145deg,#25262b,#191a1e);box-shadow:inset 0 1px 1px #ffffff14}
+header nav,.segment{border-radius:28px}
+header nav button,.segment button{border-radius:22px}
+nav button.chosen,.segment button.chosen{background:#ffffff24;box-shadow:inset 0 1px 1px #fff4,0 3px 9px #0002}
+#stage.all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;background:#101114;border-radius:0}
+.all article,.motion{border-radius:17px;border:0!important;min-height:0}
+.all article label{top:8px;left:8px;font-size:11px;padding:5px 10px;pointer-events:auto;cursor:pointer}
+.all article label:before{width:5px;height:5px}
+.motion{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:radial-gradient(ellipse at 10% 0%,#354139,#202126 70%);box-shadow:inset 0 1px 1px #fff2}
+.motion b{font-size:16px;font-weight:500}
+.motion button,#tips{background:#ffffff16;border:1px solid #ffffff30;border-radius:30px;padding:8px 16px;color:white;pointer-events:auto;cursor:pointer}
+#tips{background:#15161b99}
+.motion select{width:auto;margin:0;padding:4px 12px;border-radius:20px}
+.all #tips,.all #expand,.all~#tips{display:none}
+#stage:not(.all) .motion{display:none}
+.all iframe{opacity:0}.all .loaded iframe{opacity:1}
+@media(prefers-reduced-motion:no-preference){iframe{transition:opacity .35s}article{animation:arrive .32s ease-out}}
+@media(max-width:1000px){.motion{gap:6px}.motion b{font-size:13px}.motion button,.motion select{font-size:12px;padding:6px 10px}}
+@media(max-width:740px){header{height:105px;position:relative;align-items:flex-start;padding-top:9px}header nav{position:absolute;bottom:9px;left:12px;right:12px;display:flex}header nav button{flex:1}.all article label{font-size:10px;padding:4px 6px;left:5px;top:5px}.all article label:before{display:none}#stage.all{height:60svh;min-height:410px;gap:5px}.motion b{display:none}}
+@media(max-height:550px){.motion b{display:none}#stage.all{min-height:410px;position:relative}}
+#stage.all #details{display:none}
+#details{line-height:1.55}
+#stage.all+aside section:first-of-type{margin-top:10px}
+#stage.all article label{max-width:96%;overflow:hidden;text-overflow:ellipsis}
