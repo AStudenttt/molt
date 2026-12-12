@@ -125,3 +125,11 @@ footer{gap:4px;padding-left:3vw;padding-right:3vw}#center,.right{width:auto;flex
 #lyrics .block{text-align:left}
 #artwork{background:#17255a}
 @media(max-width:740px){.title h2{max-width:47%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+.identity{display:flex;align-items:center;gap:7px}
+.identity .brand{display:inline-flex;align-items:center;line-height:1;gap:7px}
+.identity img{display:block;aspect-ratio:1}
+.identity small{font:400 19px/1 Arial;letter-spacing:-.8px;color:#747474}
+@media(min-width:741px) and (max-width:950px){header nav{position:static;transform:none;gap:14px}.identity .brand{font-size:23px}.identity img{width:27px}}
+@media(max-width:740px){.identity{gap:2px}.identity small{font-size:16px}header>.row{gap:5px}header .pill{padding:0 14px}}
+@media(max-width:360px){.identity small{display:none}}

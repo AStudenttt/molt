@@ -9,11 +9,20 @@ footer{border-top:1px solid #333;margin-top:28px;padding:18px 0 24px}footer a:ho
 @media(max-aspect-ratio:1/1){figure{height:31vw}main{row-gap:30px}section{gap:7px}span{font-size:12px}}
 @media(max-width:700px){main{grid-template-columns:1fr;gap:24px}figure{height:47vw}section{gap:12px}small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,:before{transition:none!important}}
+figure::before{display:none}figure{background:var(--art) center var(--y)/cover;isolation:isolate}
+canvas{width:100%;height:100%;display:block}
+.lens{position:absolute;right:5%;bottom:10%;width:clamp(83px,9vw,134px);height:clamp(50px,5.4vw,76px);border-radius:80px;display:grid;place-items:center;box-shadow:0 5px 20px #0003;touch-action:none;cursor:grab;--x:30%;--y1:10%}
+liquid-glass,.lens:after{position:absolute;inset:0;display:block;border-radius:inherit;pointer-events:none}
+.lens:after{content:"";background:radial-gradient(ellipse at var(--x) var(--y1),#fff6,transparent 60%),#1111;box-shadow:inset 0 1px 2px #fffe,inset 0 -1px 2px #fffa}
+.lens svg{position:relative;z-index:1;width:28px;filter:drop-shadow(0 1px 3px #0008)}
+a:nth-child(2) .lens svg{color:#141414;filter:none}
+.lens:active{cursor:grabbing}
+@media(max-width:1000px){.lens{width:80px;height:48px}}
 </style>
 <header><h1>MOLT</h1><small>作品索引　/　04</small></header>
 <main>
-<a href="./glass/"><figure style="--art:url(covers/glass.jpg);--y:50%"></figure><section><b>01</b><strong>Liquid Glass Lab</strong><span>液态玻璃实验室<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></span></section></a>
-<a href="./folio/"><figure style="--art:url(covers/nano.jpg);--y:49%"></figure><section><b>02</b><strong>FOLIO nano</strong><span>音乐播放器<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></span></section></a>
-<a href="./rift/"><figure style="--art:url(covers/rift.jpg);--y:40%"></figure><section><b>03</b><strong>RIFT · 断界</strong><span>视听体验<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></span></section></a>
-<a href="./voyage/"><figure style="--art:url(covers/sea.webp);--y:39%"></figure><section><b>04</b><strong>鲸落之前</strong><span>互动航行<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></span></section></a>
-</main><footer>MOLT　/　2026<a href="https://github.com/AStudenttt/molt">GitHub ↗</a></footer></html>
+<a href="./glass/"><figure style="--art:url(covers/glass.jpg);--y:50%"><canvas id="wall0"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall0" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>01</b><strong>Liquid Glass Lab</strong><span>液态玻璃实验室</span></section></a>
+<a href="./folio/"><figure style="--art:url(covers/nano.jpg);--y:46%"><canvas id="wall1"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall1" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>02</b><strong>FOLIO nano</strong><span>音乐播放器</span></section></a>
+<a href="./rift/"><figure style="--art:url(covers/rift.jpg);--y:32%"><canvas id="wall2"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall2" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>03</b><strong>RIFT · 断界</strong><span>视听体验</span></section></a>
+<a href="./voyage/"><figure style="--art:url(covers/sea.webp);--y:39%"><canvas id="wall3"></canvas><div class="lens"><liquid-glass backdrop-selector="#wall3" renderer="webgl" lens-profile="player" strength="0.24" blur="0" radius="60"></liquid-glass><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5H19V19"/></svg></div></figure><section><b>04</b><strong>鲸落之前</strong><span>互动航行</span></section></a>
+</main><footer>MOLT　/　2026<a href="https://github.com/AStudenttt/molt">GitHub ↗</a></footer><script type="module" src="home.js"></script></html>
