@@ -1,12 +1,20 @@
-# MOLT　蜕
+# MOLT · 鲸落之前
 
-[进入展览 · Enter](https://astudenttt.github.io/molt/)
+[登船 / Enter the voyage](https://astudenttt.github.io/molt/)
 
-一只蛾，借过三副翅膀。  
-闭上图谱的时候，它把哪一副带走了？
+城里的人说，鲸每年蜕一次皮。  
+我们捡到的那一张，展开刚好是一片海。
 
-*Three imaginary moths, drawn anew each time the page opens.*
+**驮城鲸　／　雨之门　／　蚀日仪　／　星潮**
 
-轻触画面，或按空格、左右方向键翻阅。打开 SOUND 听每一次蜕变的和弦。选择「留存图版」可收藏当次生成的 2400 × 2400 PNG。
+打开右上角的声音，按「启航」。也可以拖动画面、拨动航线，或用方向键在四幕之间往返。空格切换航行与停泊。
 
-下载 `index.html` 即可离线观展。所有纹样与声音均在浏览器中生成。图中物种与学名均为虚构。
+点一下天空就留下一颗星。越靠近天顶，音越高。到达星潮时，最后 24 颗星会依次发声。相机可以留下一幅没有界面的海景。
+
+---
+
+*Before the Whale Falls* is a single-file illustrated voyage. Turn on sound, set sail and touch the sky. At the last tide, the stars play back your route as a melody.
+
+Open `index.html` in a browser, online or offline. Procedural Canvas 2D illustration and synthesized Web Audio. Embedded Cormorant Garamond Latin Medium is distributed under the SIL Open Font License included in the HTML.
+
+[初版《蜕》存档 / First edition](https://github.com/AStudenttt/molt/blob/858fa3bb042357acbcb3fdc7178d397530b8cb69/index.html)
