@@ -6,7 +6,7 @@ const colors=[['银白',210,5,80],['石墨',220,7,32],['海蓝',201,75,53],['青
 const unit=document.createElement('div')
 unit.id='unit'
 unit.innerHTML=`
-<div id="ntop"><div class="word">FOLIO <em>nano</em></div>
+<div id="ntop"><div class="word"><a href="../" aria-label="返回首页" title="返回首页" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;pointer-events:auto;color:inherit;vertical-align:middle"><svg style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>FOLIO <em>nano</em></div>
 <div id="switch">${key('device','整机','整机','picked')}${key('bare','纯屏','纯屏')}</div>
 <div class="row">${key('library',icon('library-big')+'音乐库','音乐库')}${key('import',icon('plus')+'导入','导入音乐')}</div></div>
 <div id="device"><div id="glass"><div id="lcd">

@@ -38,14 +38,14 @@ nav{gap:8px;margin-right:-10px}
 @media(max-height:510px){#start{bottom:4%;gap:6px}#go{height:42px}footer{font-size:8px}header{top:1%}#finish b{font-size:70px}}
 </style>
 <canvas id="universe"></canvas><canvas id="rock"></canvas><div id="shade"></div>
-<header><h1>RIFT<i>断界</i></h1><nav>
+<header><div style="display:flex;align-items:center"><a href="../" aria-label="返回首页" title="返回首页" style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:36px;pointer-events:auto;color:inherit;vertical-align:middle"><svg style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a><h1>RIFT<i>断界</i></h1></div><nav>
 <button id="stop" aria-label="暂停或继续"><svg viewBox="0 0 24 24"><path id="pauseicon" d="M8 4V20M16 4V20" stroke-width="4"/></svg></button>
 <button id="mute" aria-label="声音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 10V14M7 5V19M12 2V22M17 7V17M22 10V14"/><path d="M1 1L23 23"/></svg></button>
 <button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></nav></header>
 <footer><span id="stage">01　/　视界</span><span id="time">T − 00:36</span></footer>
 <div id="start"><button id="go">启动坠落<svg viewBox="0 0 24 24"><path d="M4 4L12 12L20 4M4 12L12 20L20 12"/></svg></button><div id="warning">含强光、快速运动与低频音效</div></div>
 <div id="cue"></div><div id="progress"></div>
-<div id="finish"><b>RIFT</b><span>断界　 /　 MOLT II</span><button id="again">再次坠落</button><a href="../">↖　鲸落之前</a></div>
+<div id="finish"><b>RIFT</b><span>断界　 /　 MOLT II</span><button id="again">再次坠落</button><a href="../voyage/">↖　鲸落之前</a></div>
 <script id="frag" type="x-shader/x-fragment">#version 300 es
 precision highp float;
 uniform vec2 res,look;

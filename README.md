@@ -1,6 +1,8 @@
-# MOLT · 鲸落之前
+# [MOLT · 作品首页](https://astudenttt.github.io/molt/)
 
-[登船 / Enter the voyage](https://astudenttt.github.io/molt/)
+## 鲸落之前
+
+[登船 / Enter the voyage](https://astudenttt.github.io/molt/voyage/)
 
 城里的人说，鲸每年蜕一次皮。  
 我们捡到的那一张，展开刚好是一片海。
