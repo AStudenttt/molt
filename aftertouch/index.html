@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>借一双手 · Aftertouch</title>
+<style>*{box-sizing:border-box;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}body{margin:0;background:#0b1025;color:#fff4db;overscroll-behavior:none;overflow:hidden;font:15px system-ui}canvas{position:fixed;inset:0}header,footer{position:fixed;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{top:max(16px,env(safe-area-inset-top))}footer{bottom:max(15px,env(safe-area-inset-bottom));flex-direction:column;gap:9px}b{font:italic 24px Georgia;letter-spacing:-1px}small{display:block;font:11px monospace;letter-spacing:2px;color:#94dacd;margin-top:4px}button{pointer-events:auto;background:#141930bb;border:1px solid #ffffff35;border-radius:26px;color:inherit;font:14px system-ui;padding:10px 16px}#tips{text-align:center;font-size:clamp(13px,2vw,16px);line-height:1.6;white-space:pre-line}nav{display:flex;gap:10px}#next{background:#ffdf9a;color:#211829}#progress{font:italic 24px Georgia} @media(max-height:500px){header{top:5px}footer{bottom:4px;gap:2px}button{padding:6px 12px}small{margin:0}b{font-size:18px}}</style>
+<canvas></canvas><header><div><b>Aftertouch</b><small id="stage"></small></div><span id="progress"></span></header><footer><div id="tips"></div><nav><button id="undo">撤回</button><button id="clear">重来</button><button id="free">自由画</button><button id="next" hidden>下一幕 →</button></nav></footer>
+<script>
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,colors=['#ff947d','#ffce75','#66e0c1','#b2a0ff','#f681b0','#85ceff','#eada91','#94efab']
+const levels=[
+['初遇',[[.26,.48],[.74,.48]],'双指同时按住两朵花，等金环走满'],
+['借手',[[.24,.28],[.76,.28],[.24,.71],[.76,.71]],'两指按上面两朵，松手留下回声，再按下面两朵'],
+['潮汐',[[.21,.32],[.79,.32],[.5,.15],[.5,.85],[.24,.65,0,.17],[.76,.65,0,-.17]],'只有四个回声位 · 留两根手指追移动的花'],
+['镜中',[[.19,.24],[.53,.37],[.81,.65],[.34,.79]],'回声左右镜像 · 在花的对面松手'],
+['悬停',[[.2,.2],[.8,.8],[.2,.72,0,.16],[.8,.28,0,-.16],[.5,.23,.17,0],[.5,.77,-.17,0]],'跟花走半个来回，松手让回声原路折返'],
+['合奏',[[.18,.16],[.82,.84],[.18,.84],[.82,.16],[.24,.5,.105,0],[.76,.5,-.105,0],[.5,.26,0,.12],[.5,.74,0,-.12]],'左右镜像 · 虚线圈跟着花走，松手留下回声'],
+['余韵',[],'两指随意画，松开后看它们自己跳舞']]
+let W,H,T,D,R,bg,level=0,time=0,last=0,charge=0,won=false,burst=[],serial=0,ghosts=[],live=new Map(),flowers=[],saved=0,paired=false
+const mirror=()=>level===3||level===5,limit=()=>[0,2,4,2,4,6,12][level],free=()=>level===6
+function size(){W=innerWidth;H=innerHeight;T=H<500?54:Math.max(78,H*.105);D=H-T-(H<500?86:Math.max(130,H*.16));R=Math.min(W*.104,D*.142,60);let d=Math.min(2,devicePixelRatio);c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(d,0,0,d,0,0);bg=g.createRadialGradient(W*.46,H*.42,0,W*.5,H*.45,Math.max(W,H)*.77);bg.addColorStop(0,'#232041');bg.addColorStop(1,'#060e1d')}
+function start(n){level=n;live.clear();ghosts=[];burst=[];charge=serial=0;paired=won=false;flowers=levels[n][1].map((a,i)=>({a,i,open:0}));$('stage').textContent='0'+(n+1)+' / '+levels[n][0];$('next').hidden=true;$('free').textContent=free()?'返回':'自由画';$('tips').textContent=levels[n][2];$('undo').hidden=!limit()}
+onresize=()=>{size();start(level)};size();start(0)
+$('undo').onclick=()=>{if(!won)ghosts.pop()};$('clear').onclick=()=>start(level);$('free').onclick=()=>{if(free())start(saved);else{saved=level;start(6)}};$('next').onclick=()=>start((level+1)%6)
+function point(e){return [e.clientX,e.clientY,time]}
+function down(e){e.preventDefault();if(won)return
+ for(let p of e.changedTouches){if(live.size>=2)break;let a=point(p);live.set(p.identifier,{a,line:[a],col:colors[serial++%8]})}
+ if(live.size===2)paired=true}
+function move(e){e.preventDefault();for(let p of e.changedTouches){let h=live.get(p.identifier);if(h){h.a=point(p);h.line.push(h.a);if(h.line.length>460)h.line.shift()}}}
+function up(e){e.preventDefault();for(let p of e.changedTouches){let h=live.get(p.identifier);if(!h)continue;live.delete(p.identifier)
+ if(limit()&&!won&&e.type!=='touchcancel'){let line=h.line;line.push([...h.a.slice(0,2),time]);line=line.filter(a=>a[2]>=time-4);if(mirror())line=line.map(([x,y,t])=>[W-x,y,t]);ghosts.push({line,col:h.col,at:time});if(ghosts.length>limit())ghosts.shift()}}
+ if(level===1&&ghosts.length===2&&!won)$('tips').textContent='用两根手指接住剩下的花'}
+for(let [k,f] of Object.entries({touchstart:down,touchmove:move,touchend:up,touchcancel:up}))c.addEventListener(k,f,{passive:false})
+function replay(h){let a=h.line,l=a[0][2],d=a[a.length-1][2]-l;if(d<.03)return a[0];let t=l+Math.abs((time-h.at)%(2*d)-d);let j=1;while(j<a.length-1&&a[j][2]<t)j++;let p=a[j-1],q=a[j],k=(t-p[2])/(q[2]-p[2]||1);return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k]}
+function circle(x,y,r,col,w=0,end=tau){g.beginPath();g.arc(x,y,r,-tau/4,end-tau/4);if(w){g.strokeStyle=col;g.lineWidth=w;g.stroke()}else{g.fillStyle=col;g.fill()}}
+function glow(x,y,r,col){let b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,col+'55');b.addColorStop(1,col+'00');g.fillStyle=b;g.fillRect(x-r,y-r,r*2,r*2)}
+function flower(f){
+ let {x,y,i,open:o}=f,col=colors[i%8],r=R*(.76+.29*o+.035*Math.sin(time*2+i))
+ glow(x,y,r*1.95,col);g.save();g.translate(x,y);g.rotate(.15*Math.sin(time+i)+o*.35)
+ for(let j=0;j<2;j++){let n=8+i%4;for(let k=0;k<n;k++){g.rotate(tau/n);g.beginPath();let a=r*(j?.62:1),b=a*(.18+o*.15);g.moveTo(0,0);g.bezierCurveTo(-b,-a*.4,-b*1.5,-a,0,-a);g.bezierCurveTo(b*1.5,-a,b,-a*.4,0,0);g.fillStyle=col+(o>.5?'cb':j?'59':'31');g.fill();g.strokeStyle=col+'c0';g.lineWidth=.9;g.stroke()}g.rotate(Math.PI/n)}
+ circle(0,0,r*.23,'#211a37');for(let j=0;j<12;j++){g.rotate(tau/12);circle(0,r*.25,1.6,'#ffefb4')}circle(0,0,r*.13,'#fff5c8');g.restore()
+ circle(x,y,R*1.13,'#ffe8ac36',1);if(charge>0)circle(x,y,R*1.13,'#ffe8ac',3,tau*charge)
+}
+function drawHand(h,ghost){let [x,y]=h.a;g.beginPath();for(let p of h.line)g.lineTo(p[0],p[1]);g.lineCap='round';g.lineJoin='round';g.strokeStyle=h.col+'28';g.lineWidth=12;g.stroke();g.strokeStyle=h.col+'99';g.lineWidth=1.6;g.stroke()
+ glow(x,y,60,h.col);circle(x,y,ghost?17:30,h.col,2);circle(x,y,ghost?9:23,'#fffbe7',1);circle(x,y,5,'#fffbe7')
+ if(!ghost&&mirror()){g.setLineDash([3,6]);circle(W-x,y,24,h.col,2);g.setLineDash([])}
+ if(free()){g.save();g.translate(x,y);g.rotate(time);for(let j=0;j<12;j++){g.rotate(tau/12);circle(0,27+9*Math.sin(time*2),5,h.col)}g.restore()}}
+function stem(f){
+ let x=f.x,y=f.y,b=T+D+R*.8,side=f.i%2?1:-1
+ g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+side*R*1.3,y+R*2,x-side*R*2,b-R*2,x+side*R,b)
+ let paint=g.createLinearGradient(x,y,x,b);paint.addColorStop(0,colors[f.i]+'8f');paint.addColorStop(1,'#94dacd00');g.strokeStyle=paint;g.lineWidth=1.3;g.stroke()
+}
+function frame(ms){
+ let dt=Math.min(.05,(ms-last)/1000);last=ms;time+=dt;g.fillStyle=bg;g.fillRect(0,0,W,H)
+ for(let i=0;i<130;i++){let x=(i*153.37+Math.sin(time*.4+i)*8)%W,y=(i*97.29+time*(2+i%5))%H;circle(x,y,.6+i%3*.39,'#ffedbf55')}
+ if(mirror()){g.setLineDash([2,8]);g.strokeStyle='#ffeaca55';g.beginPath();g.moveTo(W/2,T);g.lineTo(W/2,T+D);g.stroke();g.setLineDash([])}
+ for(let h of ghosts)h.a=replay(h)
+ let hands=[...live.values(),...ghosts],lit=0
+ if(limit()&&!free()&&!won){for(let i=0;i<limit();i++)circle(W/2+(i-(limit()-1)/2)*14,T-10,4,ghosts[i]?.col||'#ffffff38')}
+ for(let f of flowers){let [a,b,dx=0,dy=0]=f.a,s=Math.sin(time*1.55);f.x=W*(a+dx*s);f.y=T+D*(b+dy*s)
+ let on=won||hands.some(h=>Math.hypot(f.x-h.a[0],f.y-h.a[1])<R*1.13);if(on)lit++;f.open+=((on?1:0)-f.open)*Math.min(1,dt*12);stem(f)}for(let f of flowers){flower(f)}
+ if(!free()&&!won){if(!paired&&lit===flowers.length)$('tips').textContent='还差一步 · 同时按下两根手指'
+ charge=Math.max(0,Math.min(1,charge+dt*(paired&&lit===flowers.length?1/(level>=4?1.65:1.05):-1.5)))
+ if(charge>=1){won=true;$('tips').textContent=['下一幕，松手后会留下你的指尖。','你刚刚用两根手指，开了四朵花。','潮水退了，手还在。','左手替右手留了一束光。','你把时间折成了一座花园。','八朵花，两根手指。'][level];$('next').hidden=false;$('next').textContent=level===5?'从头再玩':'下一幕 →';for(let f of flowers)for(let i=0;i<36;i++)burst.push([f.x,f.y,Math.random()*tau,30+Math.random()*200,colors[f.i]])}}
+ if(!won){for(let h of ghosts)drawHand(h,true);for(let h of live.values())drawHand(h,false)}
+ if(free()&&hands.length>1){g.beginPath();for(let h of hands)g.lineTo(...h.a.slice(0,2));g.closePath();g.strokeStyle='#ffeac577';g.stroke();g.fillStyle='#ffbda216';g.fill('evenodd')}
+ for(let p of burst){p[0]+=Math.cos(p[2])*p[3]*dt;p[1]+=Math.sin(p[2])*p[3]*dt;p[3]*=Math.exp(-dt*1.4);circle(p[0],p[1],p[3]*.022,p[4])}
+ $('progress').textContent=free()?ghosts.length+' / 12':lit+' / '+flowers.length
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
