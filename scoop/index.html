@@ -1,0 +1,77 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>金魚すくい · 捞一夏</title>
+<style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body{background:#064951;overflow:hidden;overscroll-behavior:none}canvas{display:block}</style><canvas></canvas>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),tau=2*Math.PI,{sin,cos,hypot,min,max}=Math,ivory='#fff6db',sun='#ffca4c',red='#ff5637',ink='#192343'
+let w,h,k,t=0,last=0,fish=[],effects=[],fingers=[],net=null,casts,score,best=0,done=false,first=true,msg='',until=0,seed=61,water
+try{best=+localStorage.pondBest||0}catch{}
+function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
+function size(){w=innerWidth;h=innerHeight;k=min(1.55,min(w,h)/510);let d=min(2,devicePixelRatio);c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';g.setTransform(d,0,0,d,0,0);water=g.createLinearGradient(0,0,w,h);water.addColorStop(0,'#023f49');water.addColorStop(.5,'#0f8081');water.addColorStop(1,'#063946');net=null;fingers=[]}
+function spawn(i){return {x:w*(.11+.78*rand()),y:h*(.2+.59*rand()),a:rand()*tau,p:rand()*tau,s:(35+rand()*35)*k,type:i%10===9?3:i%10===8?2:i%2}}
+function reset(){casts=9;score=0;done=false;until=0;first=true;net=null;effects=[];fish=Array.from({length:22},(_,i)=>spawn(i));for(let j=0;j<3;j++)Object.assign(fish[j],{x:w*.5+(j-1)*43*k,y:h*.5+12*k*cos(j*3),type:0})}
+size();reset();onresize=()=>{let x=w,y=h;size();for(let f of fish){f.x*=w/x;f.y*=h/y}}
+function circle(x,y,r,color,line=0){g.beginPath();g.arc(x,y,r,0,tau);if(line){g.strokeStyle=color;g.lineWidth=line;g.stroke()}else{g.fillStyle=color;g.fill()}}
+function label(str,x,y,n,col=ivory,align='center',font='system-ui'){g.font='bold '+n+'px '+font;g.textAlign=align;g.textBaseline='middle';g.fillStyle=col;g.fillText(str,x,y)}
+function path(d,col){g.fillStyle=col;g.fill(new Path2D(d))}
+function drawFish(f){
+ let {x,y,a,type,p}=f,q=sin(t*6+p),col=[red,ivory,sun,ink][type];g.save();g.translate(x,y);g.rotate(a);g.scale(k,k)
+ if(type===3){g.rotate(t*.4);for(let i=0;i<14;i++){g.rotate(tau/14);path('M-5 -9L0 -24L5 -9Z',ink)}circle(0,0,15,ink);g.rotate(-a-t*.4);for(let z of [-5,5]){circle(z,-2,3,ivory);circle(z,0,1.7,ink)}circle(0,6,2,red);g.restore();return}
+ g.save();g.translate(-14,0);g.rotate(.39*q);path('M3 0Q-7 -13 -24 -13Q-19 -4 -12 0Q-19 4 -24 13Q-6 13 3 0',col+'d9');g.restore()
+ for(let j of [-1,1]){g.save();g.scale(1,j);g.rotate(.13*q);path('M7 6Q2 19 -10 17L-5 6',col+'aa');g.restore()}
+ path('M-19 0C-4 -13 16 -16 21 0C16 16 -4 13 -19 0',col)
+ if(type===1){circle(8,0,7,red);circle(-8,3,3.8,red)}
+ if(type===0)path('M-13 -3Q-5 -10 1 -9Q-5 -2 0 5Z','#ff9972')
+ if(type===2){circle(0,0,26,'#ffe78277',1);path('M0 -8L2 -2L9 0L2 2L0 8L-2 2L-9 0L-2 -2Z',ivory)}
+ for(let j of [-6,6]){circle(13,j,3,ivory);circle(14,j,1.9,ink)}g.restore()
+}
+function inside(f){return hypot(f.x-net.x,f.y-net.y)<=net.r}
+function catchInfo(){let list=fish.filter(inside),a=list.filter(f=>f.type===0).length,b=list.filter(f=>f.type===1).length,z=list.filter(f=>f.type===2).length,bad=list.some(f=>f.type===3);return {list,bad,n:bad?0:(a*a+b*b+z)*2**z}}
+function cast(){let {list,bad,n}=catchInfo();if(!list.length){msg='空网 · 再试试';until=t+.85;return}
+ casts--;score+=n;msg=bad?'扎破了！  −1 网':'捞到 '+list.length+' 条   +'+n;until=t+1.15
+ effects.push({...net,start:t,bad})
+ for(let f of list){if(bad){f.a=Math.atan2(f.y-net.y,f.x-net.x);continue}
+ let i=fish.indexOf(f),o=spawn(i);o.x=rand()<.5?-24:w+24;o.a=o.x<0?0:Math.PI;fish[i]=o}
+ if(!casts){fingers=[];done=true;best=max(best,score);try{localStorage.pondBest=best}catch{}}
+}
+function input(e){e.preventDefault()
+ fingers=Array.from(e.touches,p=>({x:p.clientX,y:p.clientY})).slice(0,2)
+ if(done){if(e.type==='touchstart'&&t>until&&fingers.length===1){reset();fingers=[]}return}
+ if(fingers.length<2){if(net&&e.type==='touchend')cast();net=null;return}
+ first=false;let [a,b]=fingers;net={x:(a.x+b.x)/2,y:(a.y+b.y)/2,r:min(155*k,hypot(a.x-b.x,a.y-b.y)/2)}
+}
+for(let key of ['touchstart','touchmove','touchend','touchcancel'])c.addEventListener(key,input,{passive:false})
+function typeSpeed(i){return i===3?1.25:2.45}
+function step(dt){t+=dt;if(done)return
+ for(let f of fish){if(first&&!fingers.length&&f.type===3){f.x=w*(fish.indexOf(f)===9?.13:.87);f.y=h*(fish.indexOf(f)===9?.68:.32);continue}let d=dt*(net?.34:1);
+ if(!net&&fingers.length===1){let dx=fingers[0].x-f.x,dy=fingers[0].y-f.y,l=hypot(dx,dy)
+ if(l<235*k&&l>22*k){let a=Math.atan2(dy,dx)-f.a;f.a+=Math.atan2(sin(a),cos(a))*min(1,dt*6);d*=typeSpeed(f.type)}}
+ f.a+=d*(sin(t*1.5+f.p)*1.15+.09);f.x+=cos(f.a)*f.s*d;f.y+=sin(f.a)*f.s*d
+ if(f.x<26*k&&cos(f.a)<0||f.x>w-26*k&&cos(f.a)>0)f.a=Math.PI-f.a
+ if(f.y<78*k&&sin(f.a)<0||f.y>h-75*k&&sin(f.a)>0)f.a=-f.a}
+}
+function netArt(x,y,r,col){g.save();circle(x,y,r,col+'21');g.clip();g.translate(x,y);g.rotate(.65);g.beginPath();for(let i=-r;i<=r;i+=14*k){g.moveTo(i,-r);g.lineTo(i,r);g.moveTo(-r,i);g.lineTo(r,i)}g.strokeStyle=col+'42';g.lineWidth=1;g.stroke();g.restore();circle(x,y,r,col,3*k)}
+function pad(x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.arc(0,0,r,.23,6.05);g.fillStyle='#337e60';g.fill();for(let j=1;j<10;j++){g.rotate(.628);g.fillStyle='#76ac704f';g.fillRect(0,0,r*.93,1.7)}g.restore()}
+function draw(){
+ g.fillStyle=water;g.fillRect(0,0,w,h)
+ for(let i=0;i<72;i++){let x=(i*123.4+sin(t*.6+i)*9)%w,y=(i*43.23+t*6)%h;circle(x,y,(i%4+1)*k,'#adffea44',1)}
+ pad(-19*k,h*.24,80*k,.5);pad(31*k,h*.34,34*k,2);pad(w,h*.74,65*k,3.6);pad(w-67*k,h*.82,29*k,4)
+ for(let f of fish){circle(f.x+7*k,f.y+14*k,11*k,'#002c393b');drawFish(f)}
+ effects=effects.filter(e=>t-e.start<.75)
+ for(let e of effects){let p=(t-e.start)/.75;g.globalAlpha=1-p;for(let j=0;j<16;j++){let a=j*tau/16,r=e.r*(1+p);circle(e.x+cos(a)*r,e.y+sin(a)*r,4*k,e.bad?red:ivory)}circle(e.x,e.y,e.r*(1+p),ivory,1);g.globalAlpha=1}
+ let note='单指引鱼 · 同色凑群 · 金色翻倍'
+ if(net){let {n,bad,list}=catchInfo(),col=bad?'#ff8066':ivory;netArt(net.x,net.y,net.r,col)
+ for(let f of list)circle(f.x,f.y,24*k,col,1.5)
+ note=bad?'有海胆！移开网':list.length?'松手收网   +'+n:'移动双指，圈住鱼'}
+ else if(t<until)note=msg
+ else if(first&&!fingers.length){let r=k*(87+sin(t*3)*20),y=h*.5;netArt(w/2,y,r,ivory);for(let j of [-1,1]){circle(w/2+r*j,y,25*k,ivory+'77');circle(w/2+r*j,y,14*k,ivory)}note='两指张开圈住鱼，松手捞起'}
+ if(fingers.length===1&&t>=until)note='鱼在靠近 · 加一指张网'
+ if(fingers.length===1)circle(fingers[0].x,fingers[0].y,20+k*(t%1)*114,ivory+"66",1);for(let f of fingers){circle(f.x,f.y,22*k,ivory,2);circle(f.x,f.y,9*k,ivory)}
+ let m=max(14,16*k);g.fillStyle='#042f3bbf';g.fillRect(0,h-3*m,w,3*m);label(note,w/2,h-m*1.5,m)
+ label('捞一夏',21*k,34*k,24*k,ivory,'left','serif');label(score+' 分',w-21*k,34*k,23*k,ivory,'right')
+ for(let j=0;j<9;j++)circle(w/2+(j-4)*15*k,34*k,4.7*k,j<casts?sun:'#ffffff44')
+ if(done){g.fillStyle='#032d3de8';g.fillRect(0,0,w,h);label('九网收摊',w/2,h*.34,22*k);label(score+' 分',w/2,h*.48,64*k,sun);label('最高 '+best+' 分',w/2,h*.6,m);label(t<until?msg:'轻触再来一局',w/2,h*.74,m)}
+}
+window.render_game_to_text=()=>JSON.stringify({origin:'top left +x right +y down',w,h,score,casts,best,done,net,types:['red','white','gold','urchin'],fish:fish.map(f=>[Math.round(f.x),Math.round(f.y),f.type]),preview:net?catchInfo().n:null})
+window.advanceTime=ms=>{let n=max(1,Math.ceil(ms/16));for(let i=0;i<n;i++)step(ms/n/1000);draw()}
+onkeydown=e=>{if(e.key==='f')document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.()}
+function frame(ms){advanceTime(min(45,ms-last));last=ms;requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script></html>
